@@ -72,3 +72,25 @@ class LifecycleTests(unittest.TestCase):
         self.assertTrue(self.op('doctor')['memory_ignored'])
         f=self.root/'.leanweft/STATE.md';f.parent.mkdir(exist_ok=True);f.write_text('sample');subprocess.run(['git','-C',str(self.root),'add','-f',str(f)],check=True,capture_output=True)
         with self.assertRaises(ValueError):self.op('protect-memory',apply=True)
+
+    @unittest.skipUnless(shutil.which('git'),'Git unavailable')
+    def test_monitor_preview_apply_idempotence_and_local_protection(self):
+        subprocess.run(['git','init','-q',str(self.root)],check=True,capture_output=True)
+        self.op('install',apply=True)
+        with self.assertRaises(ValueError): self.op('monitor')
+        preview=self.op('monitor',protect_local_flag=True)
+        self.assertFalse(preview['applied']);self.assertFalse((self.root/'.claude/settings.local.json').exists())
+        self.op('monitor',protect_local_flag=True,apply=True)
+        settings=json.loads((self.root/'.claude/settings.local.json').read_text())
+        self.assertEqual(settings['foo'] if 'foo' in settings else None,None)
+        self.assertTrue(self.op('monitor')['changed'] is False)
+        before=(self.root/'.git/info/exclude').read_text()
+        self.op('monitor',protect_local_flag=True,apply=True)
+        self.assertEqual(before,(self.root/'.git/info/exclude').read_text())
+
+    def test_monitor_rejects_codex_duplicate_json_and_conflict(self):
+        self.op('install',apply=True)
+        with self.assertRaises(ValueError): self.op('monitor','codex')
+        p=self.root/'.claude/settings.local.json';p.parent.mkdir(parents=True,exist_ok=True)
+        p.write_text('{"x":1,"x":2}',encoding='utf-8')
+        with self.assertRaises(ValueError): self.op('monitor')

@@ -82,7 +82,17 @@ def validate_manifest(m,target):
 
 def load_manifest(root,target):
     raw=read(root,manifest_path(target))
-    return validate_manifest(json.loads(raw),target) if raw is not None else None
+    return validate_manifest(parse_json(raw),target) if raw is not None else None
+
+
+def parse_json(raw):
+    def pairs(items):
+        result={}
+        for key,value in items:
+            require(key not in result, 'Duplicate JSON property')
+            result[key]=value
+        return result
+    return json.loads(raw, object_pairs_hook=pairs)
 
 
 def current_state(root,m):
@@ -176,12 +186,13 @@ def bundle(target,selection,agents,source=ROOT):
     return manifest,entries
 
 
-def operate(root,target,operation,selection=None,agents=None,previous=None,apply=False):
+def operate(root,target,operation,selection=None,agents=None,previous=None,apply=False,protect_local_flag=False):
     require(root.is_dir() and not root.is_symlink(),'Existing non-symlink project required')
     root=root.resolve(); mp=manifest_path(target)
     if operation=='recover': return recover(root,target,apply)
     if operation=='protect-memory': return protect_memory(root,apply)
     require(read(root,journal_path(target)) is None,'Pending transaction; use recover after confirming no active writer')
+    if operation=='monitor': return monitor(root,target,apply,protect_local_flag)
     m=load_manifest(root,target)
     if operation in ('status','doctor'):
         states={k:('ok' if fingerprint(v)==m['files'][k] else 'missing' if v is None else 'modified') for k,v in current_state(root,m).items()} if m else {}
@@ -258,12 +269,94 @@ def protect_memory(root,apply):
     return {'operation':'protect-memory','applied':apply,'path':name,'rule':'/.leanweft/','already_ignored':False}
 
 
+def protect_local(root, apply=False):
+    """Protect Claude's project-local settings using only .git/info/exclude."""
+    require(shutil.which('git') is not None,'Git required')
+    git_dir = root/'.git'
+    require(git_dir.is_dir() and not git_dir.is_symlink() and safe(root,Path('.git/info/exclude')),
+            'Standard local Git directory required; worktrees need manual review')
+    name='.claude/settings.local.json'; g=['git','-C',str(root)]
+    tracked=subprocess.run([*g,'ls-files','--',name],capture_output=True,timeout=10,check=True)
+    require(not tracked.stdout,'Local settings already tracked; review manually')
+    ignored=subprocess.run([*g,'check-ignore','--no-index','--',name],capture_output=True,timeout=10)
+    require(ignored.returncode in (0,1),'Cannot verify Git exclude')
+    if ignored.returncode==0:
+        return {'operation':'protect-local','applied':False,'path':'.git/info/exclude','rule':'/.claude/settings.local.json','already_ignored':True}
+    exclude='.git/info/exclude'; old=read(root,exclude); base=old or b''
+    rule=b'/.claude/settings.local.json\n'
+    new=base+(b'\n' if base and not base.endswith(b'\n') else b'')+rule
+    if apply: replace(root,exclude,old,new)
+    return {'operation':'protect-local','applied':apply,'path':exclude,'rule':'/.claude/settings.local.json','already_ignored':False}
+
+
+def _legacy_statusline(value, helper):
+    if not isinstance(value,dict) or value.get('type')!='command' or set(value)-{'type','command','padding'}: return False
+    command=value.get('command'); expected=helper.resolve().as_posix()
+    if not isinstance(command,str) or value.get('padding',1)!=1: return False
+    # Accept documented interpreter spellings, but only when the final helper is exact.
+    return bool(re.fullmatch(r'(?:(?:py -3)|python|python3|"[A-Za-z]:[^"\r\n]+python(?:\.exe)?")\s+"?'+re.escape(expected)+r'"?',command))
+
+
+def monitor(root, target, apply=False, protect_local_flag=False):
+    """Configure only a project-local status line; refuse conflicts."""
+    require(target == 'claude', 'Monitoring helper supports Claude Code only')
+    name = '.claude/settings.local.json'
+    require(shutil.which('git'), 'Git required to verify local settings privacy')
+    require(load_manifest(root, target) is not None, 'Managed installation required')
+    helper = ROOT / 'tools/claude_statusline.py'
+    require(helper.is_file() and not helper.is_symlink(), 'Missing trusted status helper')
+    # Reject shell metacharacters rather than interpolate unsafe paths.
+    paths = [Path(sys.executable).resolve().as_posix(), helper.resolve().as_posix()]
+    require(all(re.fullmatch(r'[A-Za-z0-9_./: ()-]+', x) for x in paths), 'Unsupported command path; configure manually')
+    desired = {'type': 'command', 'command': ' '.join('"'+x+'"' for x in paths), 'padding': 1}
+    raw = read(root, name)
+    settings = parse_json(raw) if raw is not None else {}
+    require(isinstance(settings, dict), 'Settings must be a JSON object')
+    require('statusLine' not in settings or settings['statusLine'] == desired or _legacy_statusline(settings['statusLine'], helper),
+            'Existing statusLine conflict; review manually')
+    g = ['git', '-C', str(root)]
+    tracked = subprocess.run([*g, 'ls-files', '--', name], capture_output=True, timeout=10, check=True)
+    require(not tracked.stdout, 'Local settings already tracked; review manually')
+    ignored = subprocess.run([*g, 'check-ignore', '--no-index', '--', name], capture_output=True, timeout=10)
+    protection = None
+    if ignored.returncode != 0 and protect_local_flag:
+        protection = protect_local(root, apply)
+        if apply:
+            ignored = subprocess.run([*g, 'check-ignore', '--no-index', '--', name], capture_output=True, timeout=10)
+        else:
+            ignored = None
+    if ignored is None:
+        ignored_ok = True
+    else:
+        ignored_ok = ignored.returncode == 0
+    require(ignored_ok, 'Local settings not ignored; use --protect-local (preview, then --apply)')
+    changed = settings.get('statusLine') != desired
+    if apply and changed:
+        settings['statusLine'] = desired
+        replace(root, name, raw, serialize(settings))
+    result={'operation':'monitor', 'applied':apply and changed, 'path':name,
+            'statusLine':desired, 'changed':changed, 'native_behavior_verified':False}
+    if protection is not None: result['protect_local']=protection
+    return result
+
+
+def summarize(result):
+    result = dict(result)
+    if 'files' in result:
+        files = result.pop('files')
+        result['file_counts'] = {s:sum(v == s for v in files.values()) for s in ('ok','missing','modified')}
+        result['conflicts'] = {k:v for k,v in files.items() if v != 'ok'}
+    return result
+
+
 def main():
-    p=argparse.ArgumentParser(description=__doc__); p.add_argument('operation',choices=('install','adopt','status','doctor','upgrade','rollback','uninstall','recover','diff','protect-memory'))
+    p=argparse.ArgumentParser(description=__doc__); p.add_argument('operation',choices=('install','adopt','status','doctor','upgrade','rollback','uninstall','recover','diff','protect-memory','monitor'))
     p.add_argument('--project',type=Path,required=True); p.add_argument('--target',choices=('claude','codex'),required=True)
     p.add_argument('--skills',nargs='+'); p.add_argument('--agents',action=argparse.BooleanOptionalAction,default=None)
-    p.add_argument('--previous',type=Path); p.add_argument('--apply',action='store_true'); a=p.parse_args()
-    try: print(json.dumps(operate(a.project,a.target,a.operation,a.skills,a.agents,a.previous,a.apply),indent=2))
+    p.add_argument('--summary',action='store_true'); p.add_argument('--protect-local',action='store_true'); p.add_argument('--previous',type=Path); p.add_argument('--apply',action='store_true'); a=p.parse_args()
+    try:
+        result = operate(a.project,a.target,a.operation,a.skills,a.agents,a.previous,a.apply,a.protect_local)
+        print(json.dumps(summarize(result) if a.summary else result,indent=2))
     except (OSError,ValueError,KeyError,TypeError,subprocess.SubprocessError) as e: p.exit(2,'Refused: '+str(e)+'\n')
 
 if __name__=='__main__': main()

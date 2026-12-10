@@ -10,6 +10,8 @@ It uses only Python's standard library. It does not read `transcript_path`, stor
 
 ### Configure for one project
 
+For a managed Claude installation, preview `python tools/manage.py monitor --project <absolute-project> --target claude` from the trusted checkout. After approval repeat with `--apply`. The command refuses tracked or unignored local settings and conflicting status lines; review local Git exclude changes separately. Reload the client and verify actual display. The manual workflow below remains available.
+
 1. Keep a trusted LeanWeft checkout available locally; note the absolute path to `tools/claude_statusline.py`.
 2. Create or merge `.claude/settings.local.json` in the project. Preserve every existing setting and add only the `statusLine` property. Example for Windows (use your actual path):
 
