@@ -203,7 +203,7 @@ def operate(root,target,operation,selection=None,agents=None,previous=None,apply
         require(m is None,'Already managed; use upgrade')
         source=previous if operation=='adopt' else ROOT
         require(source is not None and source.is_dir(),'Trusted previous toolkit required for adoption')
-        new,entries=bundle(target,selection or ['lean'],bool(agents),source)
+        new,entries=bundle(target,selection or (['core'] if operation=='install' else ['lean']),bool(agents),source)
         before={k:read(root,k) for k in entries}
         if operation=='adopt':
             require(all(before[k]==v for k,v in entries.items()),'Adoption requires exact prior-release files; no modified or missing files accepted')

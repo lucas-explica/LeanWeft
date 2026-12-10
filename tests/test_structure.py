@@ -5,7 +5,7 @@ import unittest
 ROOT=Path(__file__).resolve().parents[1]
 class StructureTests(unittest.TestCase):
     def test_manifest_and_invocation(self):
-        skills=list((ROOT/'runtime/skills').glob('*/SKILL.md'));self.assertEqual(len(skills),20)
+        skills=list((ROOT/'runtime/skills').glob('*/SKILL.md'));self.assertEqual(len(skills),21)
         automatic=[]
         for f in skills:
             self.assertTrue(f.read_text(encoding='utf-8').startswith('---\n'))
@@ -20,7 +20,7 @@ class StructureTests(unittest.TestCase):
                 path=href.split('#',1)[0]
                 if path:self.assertTrue((f.parent/path).exists(),f'{f.relative_to(ROOT)}: {href}')
     def test_clean_layout(self):
-        self.assertEqual((ROOT/'VERSION').read_text().strip(),'3.3.1')
+        self.assertEqual((ROOT/'VERSION').read_text().strip(),'3.4.0')
         self.assertFalse(any(' copy' in f.name for f in ROOT.rglob('*')))
         self.assertEqual(len(list((ROOT/'runtime/agents').glob('*.md'))),5)
 

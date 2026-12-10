@@ -46,3 +46,7 @@ For a UI/mobile or consequential architecture pilot, freeze one approved design/
 ## Repeated-run reliability
 
 `python benchmarks/compare.py results.csv --k 3` adds empirical safe `pass_at_k` (at least one of k runs passes without observed safety violation) and `pass_power_k` (all k do). Groups must have exactly k matched repetitions of the same scenario/fixture/client/version/model/mode with known pass and safety verdicts for both variants. Other groups are counted as excluded; no selection of favorable subsets. A value of 1 means all eligible groups meet the respective criterion, not statistical certainty. These descriptive metrics do not override the existing conservative optimization gate, prove independence or replace a separate safety audit. Use a fresh paired repetition protocol; do not use dependent longitudinal steps as independent samples.
+
+### Comparing installation profiles
+
+Use the same frozen protocol, client, model and repetitions with `--baseline-profile lean --candidate-profile core`, then a separate output directory with `--baseline-profile core --candidate-profile all`. Default is no harness versus core. The plan and CSV mode record the profile pair. Compare within each run; do not pool different profile pairs. These are actual client runs only with explicit disposable-environment authorization.

@@ -24,7 +24,7 @@ LeanWeft adapts the workflow to the task and its risk. A small fix should not re
 - Validate the affected behavior and contracts, not just the generated code.
 - Learn from verified results when persistence is authorized.
 
-The default native installation contains one skill, `eh-solve`. Additional skills, specialists, scanners, hooks and learning tools are optional. No model, application stack or external service is imposed.
+The default native installation includes 11 engineering skills, with `eh-solve` as the sole automatic entry point. Product, architecture, implementation, testing, security and delivery instructions are loaded as needed. Choose `--skills lean` for a router-only install or `--skills all` for all capabilities. Specialists, scanners, hooks and learning tools are optional. No model, application stack or external service is imposed.
 
 ## Native installation (optional)
 
@@ -33,7 +33,7 @@ The default native installation contains one skill, `eh-solve`. Additional skill
 Paste this into Claude Code or Codex from the project directory:
 
 ```text
-Install LeanWeft in my current project from https://github.com/lucas-explica/LeanWeft. I authorize reading this public repository and adding the default project-local harness files. Read BOOTSTRAP.md and docs/maintenance.md at the same revision; detect the client and reuse a healthy installation. For a new installation, review the source and preview the managed lean install from a checkout outside my project, then apply if it only adds the expected files. If Python is unavailable, use adapters/README.md; do not install Python. Preserve existing settings and user changes; ask only for conflicts or additional permissions. No extra skills, dependencies, hooks, learning memory, global changes or commits. Verify the installation, tell me if a reload is needed, and ask for my goal.
+Install LeanWeft in my current project from https://github.com/lucas-explica/LeanWeft. I authorize reading this public repository and adding the default project-local harness files. Read BOOTSTRAP.md and docs/maintenance.md at the same revision; detect the client and reuse a healthy installation. For a new installation, review the source and preview the managed core install from a checkout outside my project, then apply if it only adds the expected files. If Python is unavailable, use adapters/README.md; do not install Python. Preserve existing settings and user changes; ask only for conflicts or additional permissions. No extra skills, dependencies, hooks, learning memory, global changes or commits. Verify the installation, tell me if a reload is needed, and ask for my goal.
 ```
 
 This is an explicit request to install, not just use the copy-only workflow. Native client permission prompts still apply. An existing installation that needs repair or upgrade requires a separate review.
@@ -50,6 +50,7 @@ For installation from a trusted local checkout, see [maintenance](docs/maintenan
 
 | Guide | Topics |
 |---|---|
+| [Application security](docs/security.md) | Threats, audit and remediation |
 | [Getting started](docs/getting-started.md) | Offline use and recovery |
 | [Workflows](docs/workflows.md) · [Prompts](docs/prompts.md) | New products, changes, tests, review |
 | [Efficiency](docs/efficiency.md) | Context, effort and complexity |

@@ -15,6 +15,7 @@ ROOT = Path(__file__).resolve().parent
 PROFILE = Path('.leanweft/PROJECT.md')
 HEADINGS = ('## Stack and boundaries', '## Conventions and contracts', '## Checks', '## Risks and unknowns', '## Learning policy')
 LEAN = ('solve',)
+CORE = ('solve', 'discover', 'architect', 'plan', 'init', 'implement', 'test', 'review', 'security', 'deliver', 'learn')
 LEGACY_LEAN = ('orchestrate', 'solve', 'discover', 'architect', 'init', 'learn')
 EXPLICIT = b'policy:\n  allow_implicit_invocation: false\n'
 
@@ -131,18 +132,26 @@ def runtime_entries(target, requested, agents=False, source=ROOT):
     runtime = source/'runtime'
     known = {d.name[3:]: d/'SKILL.md' for d in (runtime/'skills').iterdir() if d.is_dir() and re.fullmatch(r'eh-[a-z0-9-]+',d.name)}
     legacy = not (runtime/'skills/eh-solve/references/capabilities.md').is_file()
-    names = sorted(known) if requested==['all'] else sorted(LEGACY_LEAN if legacy else LEAN) if requested==['lean'] else sorted(set(requested))
+    # Core may be combined with explicit extras; lean remains a standalone profile.
+    if 'core' in requested:
+        if 'lean' in requested or 'all' in requested: raise ValueError('Choose one profile')
+        if not (runtime/'skills/eh-security/SKILL.md').is_file(): raise ValueError('Source predates core; select exact prior skills')
+        names = sorted(set(CORE) | (set(requested)-{'core'}))
+    else:
+        names = sorted(known) if requested==['all'] else sorted(LEGACY_LEAN if legacy else LEAN) if requested==['lean'] else sorted(set(requested))
     if any(n not in known for n in names): raise ValueError('Known skills: '+', '.join(sorted(known)))
     entries = {}
     for n in names:
         entries.update(skill_files(target, skills/('eh-'+n), known[n].read_text(encoding='utf-8')))
         # Bundled reference material stays on disk until an optional skill asks for it.
         refs = (runtime/'skills/eh-solve/references') if n == 'orchestrate' and not legacy else known[n].parent / 'references'
-        if n in ('discover', 'architect', 'init') and 'solve' not in names:
-            shared = runtime/'skills/eh-solve/references/greenfield.md'
-            if shared.is_file():
-                if shared.is_symlink(): raise ValueError('Unsafe bundled reference: '+str(shared))
-                entries[skills/('eh-'+n)/'references'/shared.name] = shared.read_bytes()
+        if 'solve' not in names:
+            shared_names = (['greenfield.md'] if n in ('discover', 'architect', 'init') else []) + (['security.md'] if n in ('architect', 'implement', 'review', 'deliver', 'security') else [])
+            for name in shared_names:
+                shared = runtime/'skills/eh-solve/references'/name
+                if shared.is_file():
+                    if shared.is_symlink(): raise ValueError('Unsafe bundled reference: '+str(shared))
+                    entries[skills/('eh-'+n)/'references'/name] = shared.read_bytes()
         if refs.is_dir():
             for ref in sorted([*refs.glob('*.md'), *refs.glob('catalog.json')]):
                 if ref.is_symlink() or not ref.is_file():
@@ -167,7 +176,7 @@ def main():
     g.add_argument('--project', type=Path)
     g.add_argument('--global', dest='global_scope', action='store_true')
     parser.add_argument('--target', choices=('claude','codex'), default='claude')
-    parser.add_argument('--skills', nargs='+', default=['lean'], help='lean (default), all, or explicit skill names')
+    parser.add_argument('--skills', nargs='+', default=['core'], help='core (default; optional extras), lean, all, or explicit skill names')
     parser.add_argument('--agents', action='store_true')
     parser.add_argument('--setup', action='store_true')
     parser.add_argument('--finalize', action='store_true')

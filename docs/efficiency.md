@@ -19,7 +19,7 @@ Mode never overrides risk, approval or explicit scope. Missing critical validati
 When authorized, write STATE only on meaningful milestones (goal, approved scope/constraints, current slice, changed paths, actual checks, blockers, next action; <=150 words). On compaction/session restart recover the checkpoint and current diff, verify stale facts and approvals as needed; load only missing context. In copy-only mode provide a short checkpoint in chat when useful. No periodic scans or automatic writes.
 
 ## Release guard
-Offline static limits protect the always-loaded runtime and default skill descriptions from growth. They measure UTF-8 bytes, not tokens. Use paired real-agent benchmarks to verify actual usage, quality and safety before claiming savings or promoting optional extensions. See [benchmark protocol](../benchmarks/README.md).
+The core installs 11 skills with only the router eligible for automatic invocation. Manual skill bodies are read for applicable stages; actual metadata visibility depends on the client. The lean and full profiles remain available. Offline static limits protect the always-loaded runtime and default skill descriptions from growth. They measure UTF-8 bytes, not tokens. Use paired real-agent benchmarks to verify actual usage, quality and safety before claiming savings or promoting optional extensions. See [benchmark protocol](../benchmarks/README.md).
 
 ## Structural efficiency
 Avoid duplicate sources of truth and unjustified new layers, files or dependencies. Assess growth only when material; prefer existing deterministic checks. The complexity budget below defines evidence and exceptions. No mandatory analyzer, extra agent or background scan.

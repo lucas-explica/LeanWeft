@@ -24,7 +24,7 @@ LeanWeft adapta el flujo a la tarea y a su riesgo. Una pequeña corrección no n
 - Valida el comportamiento y los contratos afectados, no solo el código generado.
 - Aprende de resultados verificados cuando se autoriza la persistencia.
 
-La instalación nativa predeterminada contiene una skill, `eh-solve`. Las skills adicionales, especialistas, escáneres, hooks y herramientas de aprendizaje son opcionales. No impone ningún modelo, stack de aplicación ni servicio externo.
+La instalación nativa predeterminada incluye 11 skills de ingeniería, con `eh-solve` como única entrada automática. Producto, arquitectura, implementación, pruebas, seguridad y entrega se cargan según la necesidad. Usa `--skills lean` para instalar solo el enrutador o `--skills all` para todas las capacidades. Especialistas, escáneres, hooks y herramientas de aprendizaje son opcionales. No impone ningún modelo, stack de aplicación ni servicio externo.
 
 ## Instalación nativa (opcional)
 
@@ -33,7 +33,7 @@ La instalación nativa predeterminada contiene una skill, `eh-solve`. Las skills
 Pega esto en Claude Code o Codex desde el directorio del proyecto:
 
 ```text
-Instala LeanWeft en mi proyecto actual desde https://github.com/lucas-explica/LeanWeft. Autorizo la lectura de este repositorio público y la adición de los archivos predeterminados del harness local. Lee BOOTSTRAP.md y docs/maintenance.md en la misma revisión; identifica el cliente y reutiliza una instalación íntegra. Para una nueva instalación, revisa el código y la vista previa de la instalación gestionada mínima desde una copia fuera de mi proyecto; aplica si solo añade los archivos esperados. Si no hay Python, usa adapters/README.md; no instales Python. Conserva las configuraciones y cambios existentes; pregunta solo por conflictos o permisos adicionales. Sin skills extra, dependencias, hooks, memoria de aprendizaje, cambios globales ni commits. Verifica la instalación, indica si hay que reiniciar el cliente y pregunta por mi objetivo.
+Instala LeanWeft en mi proyecto actual desde https://github.com/lucas-explica/LeanWeft. Autorizo la lectura de este repositorio público y la adición de los archivos predeterminados del harness local. Lee BOOTSTRAP.md y docs/maintenance.md en la misma revisión; identifica el cliente y reutiliza una instalación íntegra. Para una nueva instalación, revisa el código y la vista previa de la instalación gestionada del núcleo desde una copia fuera de mi proyecto; aplica si solo añade los archivos esperados. Si no hay Python, usa adapters/README.md; no instales Python. Conserva las configuraciones y cambios existentes; pregunta solo por conflictos o permisos adicionales. Sin skills extra, dependencias, hooks, memoria de aprendizaje, cambios globales ni commits. Verifica la instalación, indica si hay que reiniciar el cliente y pregunta por mi objetivo.
 ```
 
 Esta es una solicitud explícita de instalación, no solo de uso sin instalación. Los permisos del cliente siguen vigentes. Si una instalación existente necesita reparación o actualización, revísala por separado.
@@ -50,6 +50,7 @@ Para instalar desde una copia local de confianza, consulta [mantenimiento](docs/
 
 | Guía | Contenido |
 |---|---|
+| [Seguridad de aplicaciones](docs/security.md) | Amenazas, auditoría y corrección |
 | [Inicio rápido](docs/getting-started.md) | Uso sin conexión y recuperación |
 | [Flujos](docs/workflows.md) · [Prompts](docs/prompts.md) | Productos nuevos, cambios, pruebas y revisión |
 | [Eficiencia](docs/efficiency.md) | Contexto, esfuerzo y complejidad |

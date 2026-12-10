@@ -104,6 +104,40 @@
   },
   "tools": [
     {
+      "id": "nuget-audit",
+      "languages": [
+        "dotnet"
+      ],
+      "needs": [
+        "supply-chain"
+      ],
+      "kind": "native",
+      "source": "https://learn.microsoft.com/en-us/nuget/concepts/auditing-packages",
+      "signals": [
+        "*.csproj",
+        "*.fsproj",
+        "*.sln",
+        "*.slnx"
+      ],
+      "report": "direct"
+    },
+    {
+      "id": "npm-audit",
+      "languages": [
+        "javascript-typescript"
+      ],
+      "needs": [
+        "supply-chain"
+      ],
+      "kind": "native",
+      "source": "https://docs.npmjs.com/cli/commands/npm-audit",
+      "signals": [
+        "package-lock.json",
+        "npm-shrinkwrap.json"
+      ],
+      "report": "direct"
+    },
+    {
       "id": "typescript-compiler",
       "languages": [
         "javascript-typescript"
@@ -396,7 +430,8 @@
         "go"
       ],
       "needs": [
-        "security"
+        "security",
+        "supply-chain"
       ],
       "kind": "external",
       "source": "https://go.dev/security/vuln/",
@@ -1008,6 +1043,58 @@
       ],
       "kind": "external",
       "source": "https://github.com/cisco-ai-defense/skill-scanner",
+      "signals": [],
+      "report": "direct"
+    },
+    {
+      "id": "codeql",
+      "languages": [
+        "javascript-typescript",
+        "python",
+        "java",
+        "kotlin",
+        "c-cpp",
+        "go",
+        "ruby",
+        "dotnet",
+        "swift"
+      ],
+      "needs": [
+        "security"
+      ],
+      "kind": "external",
+      "source": "https://codeql.github.com/",
+      "signals": [],
+      "report": "sarif"
+    },
+    {
+      "id": "trivy",
+      "languages": [
+        "*"
+      ],
+      "needs": [
+        "container-security"
+      ],
+      "kind": "external",
+      "source": "https://trivy.dev/",
+      "signals": [
+        "Dockerfile",
+        "docker-compose*.yml",
+        "compose*.yaml",
+        "*.tf"
+      ],
+      "report": "direct"
+    },
+    {
+      "id": "zap",
+      "languages": [
+        "*"
+      ],
+      "needs": [
+        "dynamic-security"
+      ],
+      "kind": "external",
+      "source": "https://www.zaproxy.org/",
       "signals": [],
       "report": "direct"
     }

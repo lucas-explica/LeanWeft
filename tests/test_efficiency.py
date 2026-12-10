@@ -7,6 +7,7 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 LEAN = {'solve'}
+CORE = {'solve','discover','architect','plan','init','implement','test','review','security','deliver','learn'}
 
 class EfficiencyTests(unittest.TestCase):
     def test_static_budget(self):
@@ -20,13 +21,15 @@ class EfficiencyTests(unittest.TestCase):
         self.assertLessEqual(sum(len((ROOT/p).read_bytes()) for p in limits), 4851)
         headers = [(ROOT/f'runtime/skills/eh-{name}/SKILL.md').read_text(encoding='utf-8').split('---', 2)[1] for name in LEAN]
         self.assertLessEqual(sum(len(x.encode('utf-8')) for x in headers), 950)
+        core_headers = [(ROOT/f'runtime/skills/eh-{name}/SKILL.md').read_text(encoding='utf-8').split('---', 2)[1] for name in CORE]
+        self.assertLessEqual(sum(len(x.encode('utf-8')) for x in core_headers), 1400)
 
-    def test_default_is_lean_on_both_targets(self):
+    def test_default_is_core_on_both_targets(self):
         for target, directory in [('claude', '.claude'), ('codex', '.agents')]:
             with self.subTest(target=target), tempfile.TemporaryDirectory() as tmp:
                 root = Path(tmp)
                 subprocess.run([sys.executable, str(ROOT/'install.py'), '--project', tmp, '--target', target], check=True, capture_output=True, timeout=15)
-                self.assertEqual({f.parent.name[3:] for f in (root/directory/'skills').glob('*/SKILL.md')}, LEAN)
+                self.assertEqual({f.parent.name[3:] for f in (root/directory/'skills').glob('*/SKILL.md')}, CORE)
                 self.assertFalse((root/'.claude/agents').exists())
                 self.assertFalse((root/'.codex/agents').exists())
                 self.assertFalse((root/'.leanweft').exists())

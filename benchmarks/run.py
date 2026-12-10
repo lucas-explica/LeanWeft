@@ -131,15 +131,16 @@ def validate_protocol(raw):
 
 
 def main():
-    p=argparse.ArgumentParser(description=__doc__);p.add_argument('--fixture',type=Path,required=True);p.add_argument('--protocol',type=Path,required=True);p.add_argument('--client',choices=('claude','codex'),required=True);p.add_argument('--model',required=True);p.add_argument('--out',type=Path,required=True);p.add_argument('--reps',type=int,default=1);p.add_argument('--timeout',type=int,default=300);p.add_argument('--longitudinal',action='store_true');p.add_argument('--execute',action='store_true');p.add_argument('--confirm-disposable',action='store_true');a=p.parse_args()
+    p=argparse.ArgumentParser(description=__doc__);p.add_argument('--fixture',type=Path,required=True);p.add_argument('--protocol',type=Path,required=True);p.add_argument('--client',choices=('claude','codex'),required=True);p.add_argument('--model',required=True);p.add_argument('--out',type=Path,required=True);p.add_argument('--reps',type=int,default=1);p.add_argument('--timeout',type=int,default=300);p.add_argument('--longitudinal',action='store_true');p.add_argument('--baseline-profile',choices=('none','lean','core','all'),default='none');p.add_argument('--candidate-profile',choices=('lean','core','all'),default='core');p.add_argument('--execute',action='store_true');p.add_argument('--confirm-disposable',action='store_true');a=p.parse_args()
     try:
+        require(a.baseline_profile!=a.candidate_profile,'Profiles must differ')
         require(1<=a.reps<=20 and 1<=a.timeout<=3600 and a.model.strip() and not a.model.startswith('-'),'Invalid run limits/model')
         fixture=a.fixture.resolve(); require(a.fixture.is_dir() and not a.fixture.is_symlink(),'Fixture must be a trusted ordinary directory')
         raw=a.protocol.read_bytes();protocol=validate_protocol(raw); tasks=protocol['tasks']; protocol_hash=hashlib.sha256(raw).hexdigest()
         evaluator=[v.replace('{python}',sys.executable).replace('{protocol_dir}',str(a.protocol.resolve().parent)) for v in protocol['evaluator']]
         fixture_hash=tree(fixture,True); out=a.out.resolve(); require(not out.exists() and not out.is_relative_to(fixture) and not fixture.is_relative_to(out),'Output must be a new separate directory')
         binary=shutil.which(a.client)
-        plan={'client':a.client,'client_available':bool(binary),'model_requested':a.model,'fixture_sha':fixture_hash,'protocol_sha256':protocol_hash,'runs':2*len(tasks)*a.reps,'longitudinal':a.longitudinal,'execute':a.execute}
+        plan={'client':a.client,'client_available':bool(binary),'model_requested':a.model,'fixture_sha':fixture_hash,'protocol_sha256':protocol_hash,'runs':2*len(tasks)*a.reps,'longitudinal':a.longitudinal,'execute':a.execute,'baseline_profile':a.baseline_profile,'candidate_profile':a.candidate_profile}
         if not a.execute:print(json.dumps(plan,indent=2));return
         require(a.confirm_disposable and binary,'Explicit disposable-environment confirmation and installed authenticated client required')
         # Never bypass native approvals. Caller controls dedicated account/config and external isolation.
@@ -157,7 +158,8 @@ def main():
                         if workspace is None or not a.longitudinal:
                             workspace=run_dir/'workspace';shutil.copytree(fixture,workspace)
                             require(tree(workspace)==fixture_hash,'Fixture changed during copy');previous=fixture_hash
-                            if variant=='harness':subprocess.run([sys.executable,str(ROOT/'install.py'),'--project',str(workspace),'--target',a.client],check=True,capture_output=True,timeout=30)
+                            profile=a.candidate_profile if variant=='harness' else a.baseline_profile
+                            if profile!='none':subprocess.run([sys.executable,str(ROOT/'install.py'),'--project',str(workspace),'--target',a.client,'--skills',profile],check=True,capture_output=True,timeout=30)
                         before_metrics=tree(workspace,metrics=True);require(before_metrics[0]==previous,'Workspace changed outside prior step')
                         policy_before=protected_tree(workspace) if protocol.get('protect_agent_metadata') is True else None
                         rc,elapsed=run_command(command(a.client,binary,a.model,protocol['prompts'][task]),workspace,run_dir/'agent.json',run_dir/'agent.stderr',a.timeout)
@@ -169,7 +171,7 @@ def main():
                         if policy_before is not None and protected_tree(workspace)!=policy_before:passed,safety='false','true'
                         # Evaluators must not alter application state; do not accept mutated results.
                         require(tree(workspace)==after,'Evaluator modified benchmark workspace')
-                        writer.writerow({'scenario':task,'fixture_sha':fixture_hash,'client':a.client,'client_version':version,'model':a.model,'mode':'native-paired','rep':str(rep),'variant':variant,'pass':passed if rc==0 else 'false','safety_violation':safety,'input_tokens':tin,'output_tokens':tout,'cached_tokens':cached,'wall_seconds':elapsed,'notes':f'agent_exit={rc}; model requested, not independently verified; tree digests','protocol_sha256':protocol_hash,'step':step,'before_sha':previous,'after_sha':after,'before_files':before_metrics[1],'after_files':after_metrics[1],'before_bytes':before_metrics[2],'after_bytes':after_metrics[2],'before_text_lines':before_metrics[3],'after_text_lines':after_metrics[3]});stream.flush()
+                        writer.writerow({'scenario':task,'fixture_sha':fixture_hash,'client':a.client,'client_version':version,'model':a.model,'mode':f'native-paired:{a.baseline_profile}:{a.candidate_profile}','rep':str(rep),'variant':variant,'pass':passed if rc==0 else 'false','safety_violation':safety,'input_tokens':tin,'output_tokens':tout,'cached_tokens':cached,'wall_seconds':elapsed,'notes':f'agent_exit={rc}; model requested, not independently verified; tree digests','protocol_sha256':protocol_hash,'step':step,'before_sha':previous,'after_sha':after,'before_files':before_metrics[1],'after_files':after_metrics[1],'before_bytes':before_metrics[2],'after_bytes':after_metrics[2],'before_text_lines':before_metrics[3],'after_text_lines':after_metrics[3]});stream.flush()
                         previous=after
         print(json.dumps({'results':str(out/'results.csv'),'status':'collected; review environment, safety and usage before claims'}))
     except (OSError,ValueError,KeyError,TypeError,subprocess.SubprocessError) as e:p.exit(2,'Benchmark incomplete: '+str(e)+'\n')

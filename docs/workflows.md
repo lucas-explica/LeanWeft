@@ -1,6 +1,6 @@
 # Workflows
 
-`eh-solve` is the default entry point. Describe the task in normal language or invoke `/eh-solve` in Claude Code and `$eh-solve` in Codex. Other commands are optional. Product discovery, architecture and bootstrap share the bundled [procedure](../runtime/skills/eh-solve/references/greenfield.md); no optional installation is needed. For other gaps use an appropriate local reference or [standalone prompt](prompts.md).
+`eh-solve` is the default entry point. Describe the task in normal language or invoke `/eh-solve` in Claude Code and `$eh-solve` in Codex. The engineering core also installs discover, architect, plan, init, implement, test, review, security, deliver and learn as manual skills. The router reads only applicable stages as guidance for the authorized task; a tests-only or read-only request keeps its narrower scope. Trivial tasks remain direct. See [application security](security.md) for risk-based controls. Product discovery, architecture and bootstrap share the bundled [procedure](../runtime/skills/eh-solve/references/greenfield.md); no optional installation is needed. For other gaps use an appropriate local reference or [standalone prompt](prompts.md).
 
 | Task | Typical route |
 |---|---|
@@ -9,6 +9,7 @@
 | Feature | Clarify acceptance → implement a small slice → validate |
 | New product | Understand users/workflow → challenge and approve scope → approve architecture and actions → build first runnable slice → iterate |
 | Refactoring / performance | Baseline → scoped change → compare behavior or measurements |
+| Security | Assess/design → focused audit → authorized fix → verify → release decision |
 | Review / investigation / plan | Read-only unless the user explicitly requests edits |
 
 For a new product, do not choose a stack before material scope is clear and approved (or delegated). Ask only questions whose answers can change the next meaningful decision. Challenge conflicts and cumulative cost before approval; defer reversible details. A fixed stack is a constraint, not a product decision. Tests-only means tests only. Choose depth by risk, not by a mandatory sequence. For material changes consult the router's capability index and [task evidence](validation.md). Preserve existing contracts and do not weaken tests. Use [reuse guidance](reuse.md) before adding material dependencies or architecture. Stop after three unsuccessful corrections per issue, or earlier if there is no progress; retry only with new evidence.
@@ -21,7 +22,7 @@ Use targeted searches, approved project facts and existing checks. Consult only 
 
 ## Examples
 
-These tasks work with the default router or ordinary language; specialized commands require the corresponding optional skill.
+These tasks work with the default router or ordinary language; specialized commands require the corresponding installed skill.
 
 ```text
 eh-solve auto Add CSV export; clarify access and data rules before implementation.

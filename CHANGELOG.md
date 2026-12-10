@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## 3.4.0
+
+- Default engineering core (11 skills); only solve is automatic. Router-only and full profiles remain explicit; upgrades preserve the current selection unless requested.
+- Local application-security procedure, risk-based delivery criteria and existing-tool candidates; no mandatory scanners or agent calls.
+- Pairwise native benchmark profile selection and a synthetic security fixture with independent authorization and price-integrity checks.
+
 ## 3.3.1
 - Bundle the product discovery, architecture and bootstrap procedure with the default router; reuse it in the optional stage commands.
 - Challenge material product scope and interacting requirements before design; defer reversible choices and stop discovery when evidence is sufficient.

@@ -8,7 +8,7 @@ import sys
 
 CATALOG = Path(__file__).resolve().parents[1]/'runtime/skills/eh-tools/references/catalog.json'
 LIMIT = 512
-NEEDS = ('lint','typecheck','test','dead-code','dependencies','duplication','complexity','architecture','security','growth','navigation','api-compatibility','ui','accessibility','supply-chain','secrets','load-test','harness-config','harness-security','skill-security')
+NEEDS = ('lint','typecheck','test','dead-code','dependencies','duplication','complexity','architecture','security','growth','navigation','api-compatibility','ui','accessibility','supply-chain','secrets','load-test','harness-config','harness-security','skill-security','container-security','dynamic-security')
 
 
 def load_catalog():
@@ -48,7 +48,8 @@ def resolve(names, need, language=None, existing=(), catalog=None):
     detected = {k:v for k,v in detected.items() if v}
     # Explicit language is caller-attested (e.g. approved greenfield plan), not verified detection.
     selected = [language] if language else sorted(detected)
-    if need in ('growth','api-compatibility','ui','accessibility','supply-chain','secrets','load-test','harness-config','harness-security','skill-security'): selected = ['*']
+    if need in ('growth','api-compatibility','ui','accessibility','secrets','load-test','harness-config','harness-security','skill-security','container-security','dynamic-security'): selected = ['*']
+    if need == 'supply-chain' and not selected: selected = ['*']
     if need == 'navigation' and not selected: return {'need':need,'languages':[],'basis':'no verified language','candidates':[],'automatic_install':False,'note':'Verify the project language and existing native navigation first.'}
     existing = set(existing)
     if existing - {t['id'] for t in tools}: raise ValueError('Unknown existing catalog tool')

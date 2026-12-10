@@ -70,7 +70,7 @@ class ReuseTests(unittest.TestCase):
     def test_native_install_and_architecture_catalog(self):
         for target,base in [('claude','.claude'),('codex','.agents')]:
             with tempfile.TemporaryDirectory() as d:
-                subprocess.run([sys.executable,str(ROOT/'install.py'),'--target',target,'--project',d],check=True,capture_output=True)
+                subprocess.run([sys.executable,str(ROOT/'install.py'),'--target',target,'--project',d,'--skills','lean'],check=True,capture_output=True)
                 p=Path(d)/base/'skills';self.assertEqual([f.parent.name for f in p.glob('*/SKILL.md')],['eh-solve'])
                 for name in ('craft.md','reuse.md'):
                     self.assertEqual((p/'eh-solve/references'/name).read_bytes(),(ROOT/'runtime/skills/eh-solve/references'/name).read_bytes())

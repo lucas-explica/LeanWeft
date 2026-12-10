@@ -24,3 +24,5 @@ Start with [getting started](getting-started.md) or use a standalone prompt in a
 | skills | [Quick](../prompts/quick/skills.md) | [Standalone](../prompts/standalone/skills.md) |
 | prune | [Quick](../prompts/quick/prune.md) | [Standalone](../prompts/standalone/prune.md) |
 | tools | [Quick](../prompts/quick/tools.md) | [Standalone](../prompts/standalone/tools.md) |
+
+For security without native setup, use the [application security procedure](../runtime/skills/eh-solve/references/security.md) with the bootstrap policy; specify assess, design, audit, fix or harden and the authorized scope.

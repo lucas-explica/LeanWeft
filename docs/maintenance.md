@@ -1,6 +1,6 @@
 # Installation and maintenance
 
-Run commands from a trusted LeanWeft checkout outside the target project (Python 3.11+). For a manual installation without Python, see the [adapters](../adapters/README.md). The target must be an existing directory, which may be empty. For a new project, the managed path is recommended; it keeps the single default skill, adds no model calls and creates a local ownership receipt. The legacy `install.py` still supports no-receipt and global/copy-only modes. All writes below are previewed by default; append `--apply` only after reviewing and authorizing. Stop agents before modifying their installation; use a single writer. Never run lifecycle operations against a concurrently edited workspace.
+Run commands from a trusted LeanWeft checkout outside the target project (Python 3.11+). For a manual installation without Python, see the [adapters](../adapters/README.md). The target must be an existing directory, which may be empty. For a new project, the managed path is recommended; it installs the engineering core with one automatic router, adds no model calls and creates a local ownership receipt. The legacy `install.py` still supports no-receipt and global/copy-only modes. All writes below are previewed by default; append `--apply` only after reviewing and authorizing. Stop agents before modifying their installation; use a single writer. Never run lifecycle operations against a concurrently edited workspace.
 
 ```sh
 python tools/manage.py install --project /path/to/project --target claude
@@ -14,7 +14,7 @@ python tools/manage.py rollback --project /path/to/project --target claude --app
 python tools/manage.py uninstall --project /path/to/project --target claude --apply
 ```
 
-Use `--target codex` for Codex. `--skills lean` (default), `--skills all`, or an explicit list selects a complete managed set; during upgrade, omitted selection preserves the installed set. `--agents` or `--no-agents` changes optional specialists; omitted during upgrade preserves them. To add one optional capability while retaining the default set, use `upgrade --skills solve prune` (preview, then `--apply`). Do not mix unmanaged installs of additional paths with managed ownership without review. `diff` is intentionally verbose and read-only: use path-only `upgrade` preview for routine work.
+Use `--target codex` for Codex. `--skills core` (default for new installs), `--skills lean` (router only), `--skills all`, or an explicit list selects a complete managed set; during upgrade, omitted selection preserves the installed set. `--agents` or `--no-agents` changes optional specialists; omitted during upgrade preserves them. To add one optional capability while retaining the default set, use `upgrade --skills core prune` (preview, then `--apply`). Do not mix unmanaged installs of additional paths with managed ownership without review. `diff` is intentionally verbose and read-only: use path-only `upgrade` preview for routine work.
 
 ## Project initialization (optional)
 
@@ -24,7 +24,7 @@ For an unmanaged runtime-only install, omit `--setup`. Global installation is su
 
 ## Adopt an exact earlier installation
 
-Supply a trusted local checkout of the exact prior version. The manager renders the selected previous runtime without executing that checkout, checks all expected bytes, and records ownership only if every selected file matches. No silent adoption or overwrite. For example:
+Supply a trusted local checkout of the exact prior version. Specify the exact prior selection (`--skills lean`, `--skills core` if supported by that source, `--skills all`, or exact names). The manager renders the selected previous runtime without executing that checkout, checks all expected bytes, and records ownership only if every selected file matches. No silent adoption or overwrite. For example:
 
 ```sh
 python tools/manage.py adopt --project /path/to/project --target claude --previous /path/to/previous-checkout --skills lean
@@ -46,4 +46,4 @@ If persistence is authorized, keep `.leanweft/DECISIONS.json` as a compact array
 
 Use a trusted checkout and the [manual adapter guide](../adapters/README.md) or `install.py --dry-run`. The unmanaged installer adds missing files and refuses differing files. Compare conflicts against the exact previously rendered runtime (render into a disposable directory if necessary). Review a manual merge for customized rules, particularly `AGENTS.md` and `CLAUDE.md`. Remove obsolete files only after verifying their ownership and reviewing the exact paths. Never replace a whole configuration directory. Reload the client after approved changes.
 
-For a managed installation with several existing skills, preview `diff --skills lean`, then `upgrade --skills lean --apply` with the same project and target to consolidate. Without a selection, upgrade preserves the installed skill set. Use Vercel's own lifecycle for externally managed skills.
+To adopt the engineering core in an existing router-only installation, preview `upgrade --skills core`, then repeat with `--apply`. This selects the exact managed set; retain any desired extra managed skills explicitly (e.g. `--skills core prune`). To select only the router use `--skills lean`. Without a selection, upgrade preserves the installed skill set. Use Vercel's own lifecycle for externally managed skills.

@@ -33,7 +33,7 @@ class CodexTests(unittest.TestCase):
         p=self.root/'.leanweft/PROJECT.md';p.parent.mkdir();p.write_text(PROFILE)
     def test_native_layout_and_idempotence(self):
         self.run_cli('--agents','--skills','all'); before=self.snapshot();self.run_cli('--agents','--skills','all');self.assertEqual(before,self.snapshot())
-        skills=list((self.root/'.agents/skills').glob('*/SKILL.md'));self.assertEqual(len(skills),20)
+        skills=list((self.root/'.agents/skills').glob('*/SKILL.md'));self.assertEqual(len(skills),21)
         self.assertTrue((self.root/'AGENTS.md').exists());self.assertFalse((self.root/'.claude').exists())
         for f in skills:
             text=f.read_text();self.assertNotIn('$ARGUMENTS',text);self.assertNotIn('disable-model-invocation:',text.split('---',2)[1])
