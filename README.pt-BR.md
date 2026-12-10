@@ -59,6 +59,7 @@ Para instalar a partir de uma cópia local confiável, consulte [manutenção](d
 | [Aprendizado](docs/learning.md) | Conhecimento do projeto e observação local |
 | [Manutenção](docs/maintenance.md) · [Configuração](docs/configuration.md) | Instalação, atualizações e hooks opcionais |
 | [Validação](docs/validation.md) · [Benchmarks](benchmarks/README.md) | Evidências, qualidade e avaliação |
+| [Monitoramento de uso](docs/monitoring.pt-BR.md) | Visibilidade da sessão, OpenTelemetry e avaliação pareada |
 
 ## Validação e segurança
 

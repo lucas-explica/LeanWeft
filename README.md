@@ -59,6 +59,7 @@ For installation from a trusted local checkout, see [maintenance](docs/maintenan
 | [Learning](docs/learning.md) | Project knowledge and local observation |
 | [Maintenance](docs/maintenance.md) · [Configuration](docs/configuration.md) | Installation, updates and optional hooks |
 | [Validation](docs/validation.md) · [Benchmarks](benchmarks/README.md) | Evidence, quality and evaluation |
+| [Usage monitoring](docs/monitoring.md) | Live session visibility, OpenTelemetry and paired evaluation |
 
 ## Validation and security
 
