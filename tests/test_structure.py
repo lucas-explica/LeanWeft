@@ -27,13 +27,17 @@ class StructureTests(unittest.TestCase):
     def test_public_readmes_share_navigation(self):
         names = ('README.md', 'README.pt-BR.md', 'README.es.md')
         links = []
+        localized = {
+            'docs/monitoring.pt-BR.md': 'docs/monitoring.md',
+            'docs/monitoring.es.md': 'docs/monitoring.md',
+        }
         for name in names:
             body = (ROOT / name).read_text(encoding='utf-8')
             self.assertTrue(body.startswith('# LeanWeft\n'))
             self.assertIn('https://github.com/lucas-explica/LeanWeft', body)
             self.assertIn('BOOTSTRAP.md', body)
             self.assertNotRegex(body, r'(?im)^#{1,3} (?:v(?:ersion|ersão|ersión)?\s*)?\d+\.\d+\b|^#{1,3} .*\(v\d+\.\d+[^)]*\)')
-            links.append({url for url in re.findall(r'\]\(([^)]+)\)', body) if url not in names})
+            links.append({localized.get(url, url) for url in re.findall(r'\]\(([^)]+)\)', body) if url not in names})
         self.assertEqual(links[0], links[1])
         self.assertEqual(links[0], links[2])
 

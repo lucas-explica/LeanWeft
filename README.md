@@ -46,9 +46,20 @@ This is an explicit request to install, not just use the copy-only workflow. Nat
 
 For installation from a trusted local checkout, see [maintenance](docs/maintenance.md) (optional Python 3.11+) or [manual adapters](adapters/README.md) (no Python). Existing configuration is not silently overwritten. The managed installer supports preview, update and rollback. Actual activation depends on your client version.
 
+## Maintain an existing installation
+
+Paste into your coding agent:
+
+```text
+Maintain LeanWeft in my current project. I authorize read-only access to https://github.com/lucas-explica/LeanWeft. Read MAINTENANCE.md and follow it. Diagnose first, ask before downloads or writes, preserve my existing configuration and selection, and ask which operation I want if unspecified.
+```
+
+See [maintenance bootstrap](MAINTENANCE.md) for upgrade, rollback, recovery and optional monitoring.
+
 ## Documentation
 
 | Guide | Topics |
+| [Monitoring](docs/monitoring.md) | Aggregate usage monitoring and harness evaluation |
 |---|---|
 | [Application security](docs/security.md) | Threats, audit and remediation |
 | [Getting started](docs/getting-started.md) | Offline use and recovery |

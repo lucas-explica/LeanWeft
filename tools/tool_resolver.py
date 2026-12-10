@@ -3,7 +3,7 @@
 import argparse
 from fnmatch import fnmatchcase
 import json
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
 import sys
 
 CATALOG = Path(__file__).resolve().parents[1]/'runtime/skills/eh-tools/references/catalog.json'
@@ -21,7 +21,7 @@ def matches(names, patterns):
 
 def inspect_scope(project, scope):
     project, scope = Path(project), Path(scope)
-    if project.is_symlink() or not project.is_dir() or scope.is_absolute() or '..' in scope.parts:
+    if (project.is_symlink() or not project.is_dir() or scope.anchor or PureWindowsPath(scope).anchor or '..' in scope.parts):
         raise ValueError('Expected existing project and safe relative scope')
     root = project.resolve()
     folder = root
@@ -29,6 +29,12 @@ def inspect_scope(project, scope):
         if part.startswith('.') or part in ('node_modules','vendor','target','dist','build','__pycache__'):
             raise ValueError('Hidden/generated scope not supported')
         folder /= part
+        # resolve() also detects Windows junctions and drive/UNC escapes.
+        try:
+            resolved = folder.resolve()
+            resolved.relative_to(root)
+        except ValueError:
+            raise ValueError('Scope must remain inside project')
         if folder.is_symlink(): raise ValueError('Symlink scope not supported')
     if not folder.is_dir(): raise ValueError('Scope does not exist')
     names = []

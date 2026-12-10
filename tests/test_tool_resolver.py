@@ -56,6 +56,23 @@ class ToolResolverTests(unittest.TestCase):
             for scope in ('../','/','node_modules','.git'):
                 with self.assertRaises(ValueError):m.inspect_scope(p,scope)
             before=(p/'backend/go.mod').read_bytes();self.assertEqual(before,b'PRIVATE')
+
+    def test_scope_rejects_rooted_and_escaping_links(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            p=Path(tmp); (p/'inside').mkdir(); outside=Path(tmp).parent/'leanweft-outside'
+            outside.mkdir(exist_ok=True)
+            try:
+                for rooted in (str(Path('/')), Path('/').anchor, 'C:/', r'\\server\share'):
+                    with self.subTest(rooted=rooted), self.assertRaises(ValueError): m.inspect_scope(p, rooted)
+                try:
+                    (p/'escape').symlink_to(outside, target_is_directory=True)
+                except OSError as exc:
+                    if getattr(exc, 'winerror', None) == 1314:
+                        self.skipTest('Windows symlink privilege is unavailable')
+                    raise
+                with self.assertRaises(ValueError): m.inspect_scope(p, 'escape')
+            finally:
+                outside.rmdir()
     def test_large_scope_refused(self):
         with tempfile.TemporaryDirectory() as tmp:
             p=Path(tmp)

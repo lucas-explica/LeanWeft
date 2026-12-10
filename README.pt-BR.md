@@ -46,9 +46,20 @@ Esse é um pedido explícito de instalação, não apenas de uso sem instalaçã
 
 Para instalar a partir de uma cópia local confiável, consulte [manutenção](docs/maintenance.md) (Python 3.11+ opcional) ou [adaptadores manuais](adapters/README.md) (sem Python). Configurações existentes não são sobrescritas silenciosamente. O instalador gerenciado oferece prévia, atualização e rollback. A ativação depende da versão do cliente.
 
+## Manutenção de uma instalação existente
+
+Cole no agente:
+
+```text
+Faça a manutenção do LeanWeft no meu projeto atual. Autorizo acesso somente para leitura a https://github.com/lucas-explica/LeanWeft. Leia MAINTENANCE.md e siga suas instruções. Diagnostique primeiro, peça autorização antes de downloads ou alterações, preserve minhas configurações e seleção de skills e pergunte qual operação desejo se não estiver especificada.
+```
+
+Veja o [bootstrap de manutenção](MAINTENANCE.md) para atualização, rollback, recuperação e monitoramento opcional.
+
 ## Documentação
 
 | Guia | Conteúdo |
+| [Monitoramento](docs/monitoring.pt-BR.md) | Monitoramento agregado de uso e avaliação do harness |
 |---|---|
 | [Segurança de aplicações](docs/security.md) | Ameaças, auditoria e correção |
 | [Início rápido](docs/getting-started.md) | Uso offline e recuperação |
