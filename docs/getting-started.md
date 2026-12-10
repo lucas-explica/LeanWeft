@@ -10,6 +10,10 @@ Use LeanWeft from https://github.com/lucas-explica/LeanWeft. I authorize read-on
 
 If network access is unavailable or denied, paste the offline prompt below or [BOOTSTRAP.md](../BOOTSTRAP.md). Do not retry access without a reason.
 
+## Native installation through your agent
+
+For an explicit project-local installation request, copy the installation prompt in the [README](../README.md), [Portuguese README](../README.pt-BR.md) or [Spanish README](../README.es.md). It authorizes only the default files, not extra dependencies or optional controls. See [maintenance](maintenance.md) for the managed workflow and manual alternatives.
+
 ## Starting from zero or clarifying a product
 Copy the [standalone greenfield prompt](../prompts/greenfield.md) and add your idea instead of starting with repository discovery. It handles empty workspaces and existing-product features, with no installer, native agents or Python required. Use the standard flow below for an existing codebase.
 

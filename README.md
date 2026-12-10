@@ -28,6 +28,17 @@ The default native installation contains one skill, `eh-solve`. Additional skill
 
 ## Native installation (optional)
 
+### Let your agent install it
+
+Paste this into Claude Code or Codex from the project directory:
+
+```text
+Install LeanWeft in my current project from https://github.com/lucas-explica/LeanWeft. I authorize reading this public repository and adding the default project-local harness files. Read BOOTSTRAP.md and docs/maintenance.md at the same revision; detect the client and reuse a healthy installation. For a new installation, review the source and preview the managed lean install from a checkout outside my project, then apply if it only adds the expected files. If Python is unavailable, use adapters/README.md; do not install Python. Preserve existing settings and user changes; ask only for conflicts or additional permissions. No extra skills, dependencies, hooks, learning memory, global changes or commits. Verify the installation, tell me if a reload is needed, and ask for my goal.
+```
+
+This is an explicit request to install, not just use the copy-only workflow. Native client permission prompts still apply. An existing installation that needs repair or upgrade requires a separate review.
+
+
 | Client | Default skill | Project instructions |
 |---|---|---|
 | Claude Code | `/eh-solve` | `.claude/rules/eh-runtime.md` |

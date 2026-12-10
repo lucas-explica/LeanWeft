@@ -28,6 +28,17 @@ A instalação nativa padrão contém uma skill, `eh-solve`. Skills adicionais, 
 
 ## Instalação nativa (opcional)
 
+### Deixe a IA instalar para você
+
+Cole no Claude Code ou Codex, dentro do diretório do projeto:
+
+```text
+Instale o LeanWeft no meu projeto atual a partir de https://github.com/lucas-explica/LeanWeft. Autorizo a leitura desse repositório público e a adição dos arquivos padrão do harness local. Leia BOOTSTRAP.md e docs/maintenance.md na mesma revisão; identifique o cliente e reutilize uma instalação íntegra. Para uma nova instalação, revise o código e a prévia da instalação gerenciada enxuta a partir de uma cópia fora do meu projeto; aplique se apenas adicionar os arquivos esperados. Se não houver Python, use adapters/README.md; não instale Python. Preserve configurações e alterações existentes; pergunte apenas sobre conflitos ou permissões adicionais. Sem skills extras, dependências, hooks, memória de aprendizado, alterações globais ou commits. Verifique a instalação, informe se é necessário reiniciar o cliente e pergunte meu objetivo.
+```
+
+Esse é um pedido explícito de instalação, não apenas de uso sem instalação. As permissões do cliente continuam valendo. Se uma instalação existente precisar de reparo ou atualização, revise separadamente.
+
+
 | Cliente | Skill padrão | Instruções do projeto |
 |---|---|---|
 | Claude Code | `/eh-solve` | `.claude/rules/eh-runtime.md` |

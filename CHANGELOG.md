@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Add a copy-ready native installation request in all three READMEs, distinct from copy-only use.
 - Consolidate user guides and translations; keep the public quickstart self-contained.
 - Remove duplicate prompt copies and correct documentation links and installation examples.
 - Preserve the runtime workflows and optional capabilities.
