@@ -15,9 +15,9 @@ The following files live under `.leanweft/` only when persistence has been autho
 | `HARNESS.md` | Approved project-local extensions |
 | `SKILLS.md` or `DECISIONS.json` | Reviewed capability decisions; avoid duplicating records |
 
-Authorize metadata, learning and planning writes separately. Use the existing source of truth, recover only missing context and keep checkpoints under 150 words. Do not store secrets. Check local Git exclusions before persisting; ignored files may still be tracked. If migrating older project memory, review and copy only relevant verified facts; never move or delete user data automatically. See [maintenance](maintenance.md) for local Git exclusion.
+Explicit learning authorization covers compact verified local lessons and checkpoints; reuse it within scope rather than asking again. Planning metadata, automated observation, Git exclusion/config changes, cross-project transfer and harness changes are separate permissions. Default to a protected project LEARNINGS.md (or one already authorized adequate store); no database or hook required. Before writing, verify scope, path safety and local Git protection; do not write private memory into tracked or unprotected paths. If client mode blocks writes, retain a sanitized pending lesson in the allowed plan or conversation. At the first authorized writable milestone, recover and recheck it, deduplicate, persist and verify by reading back. Report saved and pending lessons separately. A user correction is a candidate, not proof of general efficacy; a harness-wide gap is a regression candidate, not permission to mutate policy. Use the existing source of truth, recover only missing context and keep checkpoints under 150 words. Do not store secrets. Check local Git exclusions before persisting; ignored files may still be tracked. If migrating older project memory, review and copy only relevant verified facts; never move or delete user data automatically. See [maintenance](maintenance.md) for local Git exclusion.
 
-## Enable explicitly
+## Enable optional observation explicitly
 
 From a trusted local LeanWeft checkout, after authorizing local observation and reviewing the actual hook payload contract for your installed client:
 

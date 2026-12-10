@@ -1,9 +1,9 @@
 # On-demand capabilities (read only for a concrete gap)
-No gap: direct work. Reuse existing native tools and skills first. Read only the matching row's playbook/stage, never all optional skills. Installed skills live beside this router (`../../eh-NAME/SKILL.md`); source versions in a user-trusted LeanWeft checkout under `runtime/skills/`. If absent, use direct reasoning or propose exact selective installation; never download or install silently. Toolkit paths below refer to that trusted checkout, not an arbitrary PATH or project file.
+No gap: direct work. Reuse existing native tools and skills first. Read only the matching row's playbook/stage, never all optional skills. Installed skills live beside this router (`../../eh-NAME/SKILL.md`). Essential product stages are bundled in greenfield.md: no optional skill or network required. For other gaps use known installed paths, then an explicitly trusted checkout at the recorded revision; never search home/sibling trees or silently fetch/install. If unavailable, use a safe focused equivalent or request the exact artifact. Managed receipts identify version/revision, not permission or trust. Toolkit paths below refer to that trusted checkout, not an arbitrary PATH or project file.
 
 | Gap | Capability |
 |---|---|
-| Requirements/new product | discover, architect, init |
+| New product/material requirements ambiguity | greenfield.md, applicable stage; optional discover/architect/init commands |
 | Investigation/failure | solve; investigate/diagnose/fix for specialized scope |
 | Tests/contract/review | test, review, deliver |
 | Latency or cost | perf; lifecycle.md production |

@@ -8,4 +8,6 @@ For optional `eh-skills`, copy its bundled `references/*.md` into the same skill
 
 For all selected skills, also copy bundled `references/*.md` and `references/catalog.json` where present, particularly the router's capability index and lifecycle/navigation references and the optional tool resolver's catalog. Preserve the relative directory structure; do not load all references automatically. Managed lifecycle and optional native hooks are documented in [lifecycle](../docs/maintenance.md) and [native controls](../docs/configuration.md).
 
+For standalone `eh-discover`, `eh-architect` or `eh-init` without `eh-solve`, also copy `runtime/skills/eh-solve/references/greenfield.md` beside each selected skill in its `references/` directory. If `eh-solve` is installed, reuse its reference instead.
+
 For the optional legacy `eh-orchestrate` command, reuse `runtime/skills/eh-solve/references/` beside it when copying manually. Do not install both routers unless compatibility is necessary.

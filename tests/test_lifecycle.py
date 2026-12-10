@@ -19,7 +19,7 @@ class LifecycleTests(unittest.TestCase):
     def test_preview_install_status_both(self):
         for target in ('claude','codex'):
             self.assertTrue(self.op('install',target)['changes']);self.assertFalse((self.root/'.leanweft').exists() if target=='claude' else (self.root/'AGENTS.md').exists())
-            self.op('install',target,apply=True);r=self.op('status',target);self.assertEqual(r['version'],'3.3.0');self.assertEqual(set(r['files'].values()),{'ok'})
+            self.op('install',target,apply=True);r=self.op('status',target);self.assertEqual(r['version'],'3.3.1');self.assertEqual(set(r['files'].values()),{'ok'})
             base='.claude' if target=='claude' else '.agents';self.assertTrue((self.root/base/'skills/eh-solve/references/capabilities.md').exists())
     def test_conflict_and_customization(self):
         rule=self.root/'AGENTS.md';rule.write_text('custom')
@@ -42,7 +42,7 @@ class LifecycleTests(unittest.TestCase):
         m,entries=manage.bundle('codex',['lean'],False,old)
         for k,v in entries.items():p=self.root/k;p.parent.mkdir(parents=True,exist_ok=True);p.write_bytes(v)
         self.op('adopt','codex',previous=old,apply=True);self.assertEqual(self.op('status','codex')['version'],'2.10.0')
-        self.op('upgrade','codex',apply=True);self.assertEqual(self.op('status','codex')['version'],'3.3.0');self.op('rollback','codex',apply=True)
+        self.op('upgrade','codex',apply=True);self.assertEqual(self.op('status','codex')['version'],'3.3.1');self.op('rollback','codex',apply=True)
         self.assertEqual((self.root/'AGENTS.md').read_text(),'previous verified rule\n')
     def test_recover_interrupted_install(self):
         original=manage.replace;calls=0

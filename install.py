@@ -138,6 +138,11 @@ def runtime_entries(target, requested, agents=False, source=ROOT):
         entries.update(skill_files(target, skills/('eh-'+n), known[n].read_text(encoding='utf-8')))
         # Bundled reference material stays on disk until an optional skill asks for it.
         refs = (runtime/'skills/eh-solve/references') if n == 'orchestrate' and not legacy else known[n].parent / 'references'
+        if n in ('discover', 'architect', 'init') and 'solve' not in names:
+            shared = runtime/'skills/eh-solve/references/greenfield.md'
+            if shared.is_file():
+                if shared.is_symlink(): raise ValueError('Unsafe bundled reference: '+str(shared))
+                entries[skills/('eh-'+n)/'references'/shared.name] = shared.read_bytes()
         if refs.is_dir():
             for ref in sorted([*refs.glob('*.md'), *refs.glob('catalog.json')]):
                 if ref.is_symlink() or not ref.is_file():

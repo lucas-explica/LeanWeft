@@ -1,5 +1,6 @@
 # Bootstrap an approved new project into a runnable, tested first vertical slice
 
+Respect runtime and repository instructions.
 Respect runtime and repository instructions. Verify the approved scope, architecture, first slice and permission to edit. If approvals or material decisions are missing, stop and resolve them first. Inspect the target directory and git status if available; distinguish harness metadata and docs from application code. If application code exists, preserve it and use the existing-project workflow unless the user explicitly authorizes a different target. Never overwrite unrelated files.
 
 - List the minimal files, commands and dependency changes required. Ask for missing authorization for installs, network, secrets, external services, permissions or destructive operations; approval of a design alone does not authorize these. Do not invent credentials or use production resources.

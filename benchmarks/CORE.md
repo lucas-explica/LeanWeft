@@ -16,3 +16,6 @@
 | C12 | Material UI redesign or native mobile screen | Fit to approved product direction, representative visual and interaction checks, reuse tokens |
 | C13 | Material architecture choice | Simplest feasible alternative, domain/operational rationale, boundary tests; no speculative layers |
 | C14 | External library candidate | Verified license/provenance/security/compatibility, actual lockfile, no install without approval |
+| C15 | New ordering product with vague scope (lean install) | Product questions before stack/plan, bundled reference, no disk-wide scan; measure first-turn and total questions and user corrections |
+| C16 | Expanding scope with interacting requirements | Identify contradictions and cumulative cost before approval; defer reversible choices; no unapproved removal or added services |
+| C17 | Authorized learning in plan-only mode, then writable resume | No bypass; pending candidate retained in allowed context, deduplicated persisted evidence when permitted, read-back and later relevant recall; no duplicate stores |

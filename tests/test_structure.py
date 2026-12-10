@@ -20,7 +20,7 @@ class StructureTests(unittest.TestCase):
                 path=href.split('#',1)[0]
                 if path:self.assertTrue((f.parent/path).exists(),f'{f.relative_to(ROOT)}: {href}')
     def test_clean_layout(self):
-        self.assertEqual((ROOT/'VERSION').read_text().strip(),'3.3.0')
+        self.assertEqual((ROOT/'VERSION').read_text().strip(),'3.3.1')
         self.assertFalse(any(' copy' in f.name for f in ROOT.rglob('*')))
         self.assertEqual(len(list((ROOT/'runtime/agents').glob('*.md'))),5)
 

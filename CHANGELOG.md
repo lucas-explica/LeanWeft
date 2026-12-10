@@ -1,6 +1,13 @@
 # Changelog
 
 ## Unreleased
+
+## 3.3.1
+- Bundle the product discovery, architecture and bootstrap procedure with the default router; reuse it in the optional stage commands.
+- Challenge material product scope and interacting requirements before design; defer reversible choices and stop discovery when evidence is sufficient.
+- Reuse scoped learning authorization, preserve pending lessons during restricted modes and verify persistence without requiring observation or a database.
+- Record locally observed official checkout revision in managed receipts when available; no disk-wide lookup or new mandatory dependency.
+- Add installation and behavioral regression cases from a real product discovery session.
 - Add a copy-ready native installation request in all three READMEs, distinct from copy-only use.
 - Consolidate user guides and translations; keep the public quickstart self-contained.
 - Remove duplicate prompt copies and correct documentation links and installation examples.

@@ -18,6 +18,8 @@ from install import ROOT, atomic_new, digest, runtime_entries, safe
 
 MAX_FILE = 2 * 1024 * 1024
 SHA = re.compile(r'[0-9a-f]{64}')
+REV = re.compile(r'[0-9a-f]{40}|[0-9a-f]{64}')
+UPSTREAM = 'https://github.com/lucas-explica/LeanWeft'
 
 
 def require(ok, message):
@@ -71,6 +73,10 @@ def validate_manifest(m,target):
     require(isinstance(m,dict) and m.get('schema')==1 and m.get('target')==target and isinstance(m.get('version'),str), 'Invalid manifest')
     require(isinstance(m.get('skills'),list) and all(isinstance(x,str) and re.fullmatch('[a-z0-9-]+',x) for x in m['skills']) and type(m.get('agents')) is bool, 'Invalid selection')
     require(isinstance(m.get('files'),dict) and all(managed_path(k,target) and isinstance(v,str) and SHA.fullmatch(v) for k,v in m['files'].items()), 'Invalid ownership paths or hashes')
+    if 'source' in m:
+        src=m['source']
+        require(isinstance(src,dict) and set(src)=={'upstream','revision'} and src['upstream']==UPSTREAM and
+                (src['revision'] is None or isinstance(src['revision'],str) and REV.fullmatch(src['revision'])), 'Invalid source metadata')
     return m
 
 
@@ -141,11 +147,32 @@ def transaction(root,target,before,after,apply):
     return plan
 
 
+def source_info(source):
+    """Record a clean official checkout HEAD if observable; hashes, not origin, own files."""
+    result={'upstream':UPSTREAM,'revision':None}
+    if not (source/'.git').exists() or not shutil.which('git'): return result
+    def git(*args):
+        return subprocess.run(['git','--no-optional-locks','-c','core.fsmonitor=false','-C',str(source),*args],
+                              capture_output=True,timeout=10,check=True).stdout.decode().strip()
+    try:
+        if Path(git('rev-parse','--show-toplevel')).resolve()!=source.resolve(): return result
+        origin=git('config','--local','--get','remote.origin.url').rstrip('/')
+        if origin.endswith('.git'): origin=origin[:-4]
+        if origin.lower() not in (UPSTREAM.lower(),'git@github.com:lucas-explica/leanweft','ssh://git@github.com/lucas-explica/leanweft'): return result
+        revision=git('rev-parse','HEAD')
+        # Include ignored runtime inputs: an ignored extra reference could be installed.
+        changed=git('status','--porcelain','--untracked-files=all','--ignored=matching','--','runtime','VERSION','install.py','tools/manage.py')
+        if not changed and REV.fullmatch(revision) and git('rev-parse','HEAD')==revision:
+            result['revision']=revision
+    except (OSError,UnicodeError,subprocess.SubprocessError): pass
+    return result
+
+
 def bundle(target,selection,agents,source=ROOT):
     entries={k.as_posix():v for k,v in runtime_entries(target,selection,agents,source).items()}
     require(all(managed_path(k,target) for k in entries),'Unexpected source layout')
     actual=sorted({Path(k).parts[2][3:] for k in entries if '/skills/' in k and k.endswith('/SKILL.md')})
-    manifest={'schema':1,'target':target,'version':(source/'VERSION').read_text().strip(), 'skills':actual,'agents':agents,'files':{k:digest(v) for k,v in entries.items()}}
+    manifest={'schema':1,'target':target,'version':(source/'VERSION').read_text().strip(), 'skills':actual,'agents':agents,'source':source_info(source),'files':{k:digest(v) for k,v in entries.items()}}
     return manifest,entries
 
 
@@ -159,6 +186,7 @@ def operate(root,target,operation,selection=None,agents=None,previous=None,apply
     if operation in ('status','doctor'):
         states={k:('ok' if fingerprint(v)==m['files'][k] else 'missing' if v is None else 'modified') for k,v in current_state(root,m).items()} if m else {}
         result={'managed':m is not None,'version':m['version'] if m else None,'files':states,'rollback_available':bool(m and m.get('previous'))}
+        if m and 'source' in m: result['source']=m['source']
         if operation=='doctor':
             result['client_on_path']=bool(shutil.which('claude' if target=='claude' else 'codex'))
             result['git_on_path']=bool(shutil.which('git'))
@@ -189,7 +217,7 @@ def operate(root,target,operation,selection=None,agents=None,previous=None,apply
             new,entries=bundle(target,selection or m['skills'],m['agents'] if agents is None else agents)
             # Retain one previous state only; no recursive history or arbitrary file backups.
             new['previous']={'manifest':{k:v for k,v in m.items() if k!='previous'},'contents':{k:encode(v) for k,v in before.items()}}
-            if new['files']==m['files'] and new['version']==m['version'] and new['skills']==m['skills'] and new['agents']==m['agents']: return {'operation':operation,'applied':False,'changes':{}}
+            if new['files']==m['files'] and new['version']==m['version'] and new['skills']==m['skills'] and new['agents']==m['agents'] and new.get('source')==m.get('source'): return {'operation':operation,'applied':False,'changes':{}}
             after={k:entries.get(k) for k in before.keys()|entries.keys()}
         elif operation=='rollback':
             prev=m.get('previous'); require(isinstance(prev,dict),'No rollback available')

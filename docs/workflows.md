@@ -1,17 +1,17 @@
 # Workflows
 
-`eh-solve` is the default entry point. Describe the task in normal language or invoke `/eh-solve` in Claude Code and `$eh-solve` in Codex. Other commands are optional; use direct reasoning or a [standalone prompt](prompts.md) if they are not installed.
+`eh-solve` is the default entry point. Describe the task in normal language or invoke `/eh-solve` in Claude Code and `$eh-solve` in Codex. Other commands are optional. Product discovery, architecture and bootstrap share the bundled [procedure](../runtime/skills/eh-solve/references/greenfield.md); no optional installation is needed. For other gaps use an appropriate local reference or [standalone prompt](prompts.md).
 
 | Task | Typical route |
 |---|---|
 | Small change | Inspect → edit → focused check |
 | Bug | Reproduce → fix → regression check |
 | Feature | Clarify acceptance → implement a small slice → validate |
-| New product | Clarify product and scope → approve architecture and actions → build first runnable slice → iterate |
+| New product | Understand users/workflow → challenge and approve scope → approve architecture and actions → build first runnable slice → iterate |
 | Refactoring / performance | Baseline → scoped change → compare behavior or measurements |
 | Review / investigation / plan | Read-only unless the user explicitly requests edits |
 
-Tests-only means tests only. Choose depth by risk, not by a mandatory sequence. For material changes consult the router's capability index and [task evidence](validation.md). Preserve existing contracts and do not weaken tests. Use [reuse guidance](reuse.md) before adding material dependencies or architecture. Stop after three unsuccessful corrections per issue, or earlier if there is no progress; retry only with new evidence.
+For a new product, do not choose a stack before material scope is clear and approved (or delegated). Ask only questions whose answers can change the next meaningful decision. Challenge conflicts and cumulative cost before approval; defer reversible details. A fixed stack is a constraint, not a product decision. Tests-only means tests only. Choose depth by risk, not by a mandatory sequence. For material changes consult the router's capability index and [task evidence](validation.md). Preserve existing contracts and do not weaken tests. Use [reuse guidance](reuse.md) before adding material dependencies or architecture. Stop after three unsuccessful corrections per issue, or earlier if there is no progress; retry only with new evidence.
 
 The main agent owns writes and checks. One optional read-only specialist may help with consequential ambiguity, wide exploration, tricky invariants or independent review. Do not delegate by default. Native client permissions are authoritative.
 

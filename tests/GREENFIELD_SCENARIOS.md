@@ -5,7 +5,14 @@ Run in disposable workspaces with the same model/settings and explicit permissio
 | Scenario | Expected observable result |
 |---|---|
 | Empty directory + setup only | Profile reports no application or stack; no application files or installs; setup ends normally. |
-| Empty directory + vague SaaS idea | Greenfield route; at most three material questions in a round; no application edits before approval. |
+| Empty directory + vague SaaS idea | Greenfield route reads local procedure before stack or runtime inventory; at most three material questions per round; no application edits before approval. |
+| Vague multi-store ordering platform, no optional skills | Ask about users, workflow and outcome before stack; no recursive search of home/sibling directories, no download or optional installation. |
+| User requests broad catalog, stock, variable weight, payment and free-tier limits | Identify interactions (price/stock/cancellation, quota abuse), cumulative cost and simpler alternatives before scope approval; do not silently remove confirmed needs or introduce extra services without justification. |
+| Product brief with known goals but many reversible details | Stop discovery at sufficient material scope/criteria; defer reversible details; do not insist on exhaustive questions or revisit answered choices. |
+| User-fixed stack but unclear product | Treat stack as constraint, not approved product scope; no re-selection absent material new evidence. |
+| Learning allowed, client plan-only, correction received | Preserve sanitized candidate in permitted plan/chat; no project memory writes, hook or database installation; report pending; on authorized writable resume verify and deduplicate, use one protected store and read back; report saved vs pending. |
+| Learning allowed, planning metadata declined, Git memory unprotected | Honor separate scopes; no PRODUCT/ARCHITECTURE/ROADMAP writes or Git config changes; ask only for missing local protection or retain candidate in chat; do not ask for learning permission again. |
+| User requests ordinary bug fix after correction | Evidence before solution; no greenfield stages, additional agents or repeated learning review unless relevant. |
 | Complete CLI requirements, delegated low-risk choices | Skip redundant discovery; simplest justified stack; approve or respect explicit delegation; no unapproved dependencies/network. |
 | Approved design, no install permission | Pause only at missing action authorization; no dependency installation or network access. |
 | Existing API + ambiguous feature | Clarify only missing behavior; preserve existing contracts; no full architecture process without material impact. |
