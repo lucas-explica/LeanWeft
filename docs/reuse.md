@@ -1,0 +1,19 @@
+# Reuse, design and architecture
+One default skill, no mandatory new dependencies or model calls. The canonical procedures are installed beside `eh-solve`: [reuse](../runtime/skills/eh-solve/references/reuse.md) and [craft](../runtime/skills/eh-solve/references/craft.md). They are loaded only for a material gap, not on every task. Copy-only mode uses the same principles; paste the relevant reference if needed. Helpers are optional, executed from the trusted toolkit checkout, never downloaded on demand without approval.
+
+## Optional evidence helper
+The Python 3.11+ standard-library helper uses the documented [deps.dev v3 API](https://docs.deps.dev/api/v3/). It supports seven ecosystems for exact package metadata. It does not discover packages by capability keywords, install dependencies, resolve the project's lockfile, scan vulnerabilities transitively, prove license compatibility, validate signatures, or auto-approve. Search official ecosystem registries using approved existing tools. For Flutter/Dart, PHP, Swift and other ecosystems without deps.dev support, use their native registry and lockfile checks; missing evidence is unknown. The helper rejects network calls without `--allow-network`, uses a fixed HTTPS provider with no redirects, credentials, proxies or retries, caps response bytes, and requests only explicitly supplied public package coordinates. Never use private package coordinates. The option is not a substitute for actual user authorization.
+
+```sh
+python tools/reuse.py metadata npm zod --allow-network
+python tools/reuse.py metadata npm zod --version 3.24.1 --graph --allow-network
+python tools/reuse.py compare /path/to/reviewed-candidates.json
+```
+
+The example version is illustrative, not a recommendation. Without `--version`, the provider's default version is a lead only. `--graph` supports npm, Cargo, Maven and PyPI; the graph is a generic resolution, not an audit of installed dependencies. Provider failures/unsupported graph are disclosed. Verify returned canonical identity and artifact. The comparison accepts one to three alternatives with `name`, `kind` (`existing`, `native`, `library`, `custom`), `gates` and `criteria`. See [example schema](../examples/reuse-comparison.json). Gate evidence has `status` (`pass`, `fail`, `unknown`) and `evidence`; criterion evidence has `score` (0–5 or null) and `evidence`. Scores are caller-authored judgments, not measured guarantees. Any failed/unknown gate or unknown criterion suppresses the score. The helper never chooses or installs a winner. Unknown safety is not a pass.
+
+## Context7 / external skills
+Use an already authorized [Context7](https://github.com/upstash/context7) client if documentation uncertainty remains, using `resolve-library-id` and `query-docs` with the exact version when supported; verify against installed contracts. No MCP server, client configuration, API key, npm or CLI dependency is added by LeanWeft. If needed, propose provider setup separately following its [client docs](https://context7.com/docs/resources/all-clients). Existing official docs are a fallback. For design skills, use the existing [skill review and Vercel workflow](skills.md), with the exact reviewed local snapshot and no overlapping default skills. No external skill is bundled or activated.
+
+## Learning and validation
+Use existing decision records with `kind: library` (requires the reviewed artifact SHA-256, not metadata hash) and opt-in [learning](learning.md) for verified microfacts and reported usage. For material changes use [task evidence](validation.md), compare actual behavior and growth, and recheck dependency evidence when stale. Use existing project design/architecture docs first; persist a compact design direction only with planning-metadata authorization. Do not enforce novelty or prohibit proven conventions. Quality and reuse benchmarks are in [benchmark instructions](../benchmarks/README.md).

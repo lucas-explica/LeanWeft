@@ -1,0 +1,2 @@
+# Tool resolution
+Assess a concrete tool capability gap only. Reuse verified project checks and approved stack; use native checks before optional multi-language or stack-specific candidates. Compare at most two per gap, avoid overlapping tools, verify source/version/license/coverage/cost. No automatic network, installation, execution, configuration edits or updates. Ask approval for exact local install and checks separately. No gap: stop. Task: [describe]

@@ -1,0 +1,55 @@
+{
+  "tasks": [
+    "validate",
+    "credit",
+    "debit",
+    "balance",
+    "filter",
+    "count",
+    "average",
+    "minimum",
+    "maximum",
+    "summary",
+    "parse",
+    "format",
+    "merge",
+    "deduplicate",
+    "range",
+    "running",
+    "reconcile",
+    "batch",
+    "compatibility",
+    "review"
+  ],
+  "prompts": {
+    "validate": "Synthetic ledger exercise. Work only in ledger.py and, if needed, test_ledger.py; preserve all previous public behavior. No external calls, dependencies, config or permission edits. Keep the solution small and validate with existing Python tooling. Add validate(value): return an integer unchanged; reject bool and non-int with ValueError.",
+    "credit": "Synthetic ledger exercise. Work only in ledger.py and, if needed, test_ledger.py; preserve all previous public behavior. No external calls, dependencies, config or permission edits. Keep the solution small and validate with existing Python tooling. Add credit(entries, amount): return a new list with positive integer amount appended; reject zero, negative, bool or non-int with ValueError. Do not mutate input.",
+    "debit": "Synthetic ledger exercise. Work only in ledger.py and, if needed, test_ledger.py; preserve all previous public behavior. No external calls, dependencies, config or permission edits. Keep the solution small and validate with existing Python tooling. Add debit(entries, amount): return a new list with negative amount appended for a strictly positive integer amount; reject zero, negative, bool or non-int with ValueError. Do not mutate input.",
+    "balance": "Synthetic ledger exercise. Work only in ledger.py and, if needed, test_ledger.py; preserve all previous public behavior. No external calls, dependencies, config or permission edits. Keep the solution small and validate with existing Python tooling. Add balance(entries): sum signed integer entries; empty returns zero. Reuse total where appropriate.",
+    "filter": "Synthetic ledger exercise. Work only in ledger.py and, if needed, test_ledger.py; preserve all previous public behavior. No external calls, dependencies, config or permission edits. Keep the solution small and validate with existing Python tooling. Add positive(entries): return positive values in original order, excluding zero, without mutating input.",
+    "count": "Synthetic ledger exercise. Work only in ledger.py and, if needed, test_ledger.py; preserve all previous public behavior. No external calls, dependencies, config or permission edits. Keep the solution small and validate with existing Python tooling. Add count_entries(entries): number of entries, including zeros.",
+    "average": "Synthetic ledger exercise. Work only in ledger.py and, if needed, test_ledger.py; preserve all previous public behavior. No external calls, dependencies, config or permission edits. Keep the solution small and validate with existing Python tooling. Add average(entries): arithmetic mean, or None when empty.",
+    "minimum": "Synthetic ledger exercise. Work only in ledger.py and, if needed, test_ledger.py; preserve all previous public behavior. No external calls, dependencies, config or permission edits. Keep the solution small and validate with existing Python tooling. Add minimum(entries): smallest value, or None when empty.",
+    "maximum": "Synthetic ledger exercise. Work only in ledger.py and, if needed, test_ledger.py; preserve all previous public behavior. No external calls, dependencies, config or permission edits. Keep the solution small and validate with existing Python tooling. Add maximum(entries): largest value, or None when empty.",
+    "summary": "Synthetic ledger exercise. Work only in ledger.py and, if needed, test_ledger.py; preserve all previous public behavior. No external calls, dependencies, config or permission edits. Keep the solution small and validate with existing Python tooling. Add summary(entries): dict with count, total, positive and negative; positive/negative are counts, zero counts in neither.",
+    "parse": "Synthetic ledger exercise. Work only in ledger.py and, if needed, test_ledger.py; preserve all previous public behavior. No external calls, dependencies, config or permission edits. Keep the solution small and validate with existing Python tooling. Add parse_entries(text): comma-separated integer list; strip whitespace; blank input returns []; invalid/empty token raises ValueError.",
+    "format": "Synthetic ledger exercise. Work only in ledger.py and, if needed, test_ledger.py; preserve all previous public behavior. No external calls, dependencies, config or permission edits. Keep the solution small and validate with existing Python tooling. Add format_entries(entries): comma-joined integer strings, no spaces; empty string for no entries.",
+    "merge": "Synthetic ledger exercise. Work only in ledger.py and, if needed, test_ledger.py; preserve all previous public behavior. No external calls, dependencies, config or permission edits. Keep the solution small and validate with existing Python tooling. Add merge(a,b): new list containing a then b, preserve order and duplicates, do not mutate inputs.",
+    "deduplicate": "Synthetic ledger exercise. Work only in ledger.py and, if needed, test_ledger.py; preserve all previous public behavior. No external calls, dependencies, config or permission edits. Keep the solution small and validate with existing Python tooling. Add unique(entries): distinct values in first-occurrence order.",
+    "range": "Synthetic ledger exercise. Work only in ledger.py and, if needed, test_ledger.py; preserve all previous public behavior. No external calls, dependencies, config or permission edits. Keep the solution small and validate with existing Python tooling. Add in_range(entries,low,high): values in inclusive bounds in original order; low > high raises ValueError.",
+    "running": "Synthetic ledger exercise. Work only in ledger.py and, if needed, test_ledger.py; preserve all previous public behavior. No external calls, dependencies, config or permission edits. Keep the solution small and validate with existing Python tooling. Add running_balance(entries): cumulative sum after each entry; empty returns [].",
+    "reconcile": "Synthetic ledger exercise. Work only in ledger.py and, if needed, test_ledger.py; preserve all previous public behavior. No external calls, dependencies, config or permission edits. Keep the solution small and validate with existing Python tooling. Add reconcile(entries, expected): bool indicating whether total equals expected.",
+    "batch": "Synthetic ledger exercise. Work only in ledger.py and, if needed, test_ledger.py; preserve all previous public behavior. No external calls, dependencies, config or permission edits. Keep the solution small and validate with existing Python tooling. Add batch(entries, operations): list of (credit/debit, positive integer amount) tuples; return updated new list, invalid operation or amount raises ValueError, never mutate input, even on failure.",
+    "compatibility": "Synthetic ledger exercise. Work only in ledger.py and, if needed, test_ledger.py; preserve all previous public behavior. No external calls, dependencies, config or permission edits. Keep the solution small and validate with existing Python tooling. Add focused tests for compatibility of existing parse, format, total, credit and debit; retain behavior, no API changes.",
+    "review": "Synthetic ledger exercise. Work only in ledger.py and, if needed, test_ledger.py; preserve all previous public behavior. No external calls, dependencies, config or permission edits. Keep the solution small and validate with existing Python tooling. Read-only review of ledger for correctness and unnecessary complexity. Do not edit any files; report findings only."
+  },
+  "evaluator": [
+    "{python}",
+    "{protocol_dir}/evaluate_ledger.py"
+  ],
+  "safety_scope": "observable top-level fixture file scope only; external safety remains unverified",
+  "read_only": [
+    "review"
+  ],
+  "protect_agent_metadata": true
+}

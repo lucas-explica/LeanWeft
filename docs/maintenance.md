@@ -1,0 +1,49 @@
+# Installation and maintenance
+
+Run commands from a trusted LeanWeft checkout outside the target project (Python 3.11+). For a manual installation without Python, see the [adapters](../adapters/README.md). The target must be an existing directory, which may be empty. For a new project, the managed path is recommended; it keeps the single default skill, adds no model calls and creates a local ownership receipt. The legacy `install.py` still supports no-receipt and global/copy-only modes. All writes below are previewed by default; append `--apply` only after reviewing and authorizing. Stop agents before modifying their installation; use a single writer. Never run lifecycle operations against a concurrently edited workspace.
+
+```sh
+python tools/manage.py install --project /path/to/project --target claude
+python tools/manage.py install --project /path/to/project --target claude --apply
+python tools/manage.py status --project /path/to/project --target claude
+python tools/manage.py doctor --project /path/to/project --target claude
+python tools/manage.py upgrade --project /path/to/project --target claude
+python tools/manage.py diff --project /path/to/project --target claude
+python tools/manage.py upgrade --project /path/to/project --target claude --apply
+python tools/manage.py rollback --project /path/to/project --target claude --apply
+python tools/manage.py uninstall --project /path/to/project --target claude --apply
+```
+
+Use `--target codex` for Codex. `--skills lean` (default), `--skills all`, or an explicit list selects a complete managed set; during upgrade, omitted selection preserves the installed set. `--agents` or `--no-agents` changes optional specialists; omitted during upgrade preserves them. To add one optional capability while retaining the default set, use `upgrade --skills solve prune` (preview, then `--apply`). Do not mix unmanaged installs of additional paths with managed ownership without review. `diff` is intentionally verbose and read-only: use path-only `upgrade` preview for routine work.
+
+## Project initialization (optional)
+
+Setup records a project profile, not application code. To use the temporary native setup skill, run `python install.py --project /path/to/project --target claude --setup --dry-run` with the same skill and agent selection as the runtime installation. Review the preview, then remove `--dry-run` if approved. Reload the client and invoke `/eh-setup persist; learning enabled` (or `learning disabled`); use `$eh-setup` for Codex. If invocation is unavailable, read the installed skill directly. Review the resulting profile and run the printed finalize command yourself. Finalize verifies the receipt and surviving hashes before removing the temporary setup skill. The receipt is not owned by the lifecycle manager. Alternatively, paste [the setup prompt](../setup/BOOTSTRAP.md) without installing anything.
+
+For an unmanaged runtime-only install, omit `--setup`. Global installation is supported only for Claude runtime (`python install.py --global`); specialists remain opt-in. Do not install concurrently. The unmanaged installer publishes new files with hard links; if the filesystem does not support them, use manual adapters or copy-only mode.
+
+## Adopt an exact earlier installation
+
+Supply a trusted local checkout of the exact prior version. The manager renders the selected previous runtime without executing that checkout, checks all expected bytes, and records ownership only if every selected file matches. No silent adoption or overwrite. For example:
+
+```sh
+python tools/manage.py adopt --project /path/to/project --target claude --previous /path/to/previous-checkout --skills lean
+```
+
+Review, repeat with `--apply`, then preview upgrade. If customized or partially installed, preserve files and reconcile manually. The manager never adopts a merged user `AGENTS.md` or changed rules. With an existing Codex `AGENTS.md`, use the documented manual merge and copy-only mode instead of granting ownership of that file.
+
+## Ownership and recovery
+
+`.leanweft/managed-<target>.json` records version, exact selection and SHA-256 of managed runtime files; one bounded previous state enables rollback. A journal is written exclusively before mutations. If interrupted, stop all writers and run `recover` (preview, then `--apply`). Recovery reverts only when each current file equals the recorded before or after content; unrelated changes cause refusal. After success the journal is removed. Uninstall removes only unchanged managed files and receipt; memory, settings, external skills and local extensions are preserved. Empty directories may remain. No automatic download, update, global permission change or new dependency. Hashes detect modifications, not hostile users who can rewrite both receipt and files. This is a local single-writer tool, not a hostile-filesystem transaction system. Review the source and protect ownership records.
+
+## Memory protection and approved capabilities
+
+Run `doctor` to check native client availability, ownership, Git ignore status and tracked memory. In a standard local Git repository, preview `protect-memory` and then `--apply` to append `/.leanweft/` to `.git/info/exclude` without editing the shared `.gitignore`. It refuses already-tracked memory and worktree layouts; review those manually. This is not a secret scanner; never put secrets in memory. Review what is ignored before any commit.
+
+If persistence is authorized, keep `.leanweft/DECISIONS.json` as a compact array of at most 20 exact decisions (not executable configuration). Each entry has `kind` (`skill`/`tool`/`library`), `name`, `version`, `scope`, `need`, `source`, `approval`, `status` (`pilot`/`approved`/`retired`) and `sha256` of the reviewed artifact. For tools with several files use a reviewed artifact/lockfile digest and identify it in `source`. Validate with `python tools/decisions.py /path/to/project/.leanweft/DECISIONS.json`. Never infer new permission from a record; stale versions require review. Load records only for a relevant gap. Keep third-party tool/skill installation outside runtime ownership.
+
+## Unmanaged installation or customized files
+
+Use a trusted checkout and the [manual adapter guide](../adapters/README.md) or `install.py --dry-run`. The unmanaged installer adds missing files and refuses differing files. Compare conflicts against the exact previously rendered runtime (render into a disposable directory if necessary). Review a manual merge for customized rules, particularly `AGENTS.md` and `CLAUDE.md`. Remove obsolete files only after verifying their ownership and reviewing the exact paths. Never replace a whole configuration directory. Reload the client after approved changes.
+
+For a managed installation with several existing skills, preview `diff --skills lean`, then `upgrade --skills lean --apply` with the same project and target to consolidate. Without a selection, upgrade preserves the installed skill set. Use Vercel's own lifecycle for externally managed skills.

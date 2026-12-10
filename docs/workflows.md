@@ -1,0 +1,33 @@
+# Workflows
+
+`eh-solve` is the default entry point. Describe the task in normal language or invoke `/eh-solve` in Claude Code and `$eh-solve` in Codex. Other commands are optional; use direct reasoning or a [standalone prompt](prompts.md) if they are not installed.
+
+| Task | Typical route |
+|---|---|
+| Small change | Inspect → edit → focused check |
+| Bug | Reproduce → fix → regression check |
+| Feature | Clarify acceptance → implement a small slice → validate |
+| New product | Clarify product and scope → approve architecture and actions → build first runnable slice → iterate |
+| Refactoring / performance | Baseline → scoped change → compare behavior or measurements |
+| Review / investigation / plan | Read-only unless the user explicitly requests edits |
+
+Tests-only means tests only. Choose depth by risk, not by a mandatory sequence. For material changes consult the router's capability index and [task evidence](validation.md). Preserve existing contracts and do not weaken tests. Use [reuse guidance](reuse.md) before adding material dependencies or architecture. Stop after three unsuccessful corrections per issue, or earlier if there is no progress; retry only with new evidence.
+
+The main agent owns writes and checks. One optional read-only specialist may help with consequential ambiguity, wide exploration, tricky invariants or independent review. Do not delegate by default. Native client permissions are authoritative.
+
+## Context and project knowledge
+
+Use targeted searches, approved project facts and existing checks. Consult only the optional reference needed for the task. See [efficiency](efficiency.md) for context, modes and complexity control. Keep verified project facts, approved planning decisions and current state separate; write metadata only with permission. [Learning](learning.md) covers observation, recovery and adaptation. External skills and tools follow [skills](skills.md) and [tools](tools.md).
+
+## Examples
+
+These tasks work with the default router or ordinary language; specialized commands require the corresponding optional skill.
+
+```text
+eh-solve auto Add CSV export; clarify access and data rules before implementation.
+eh-solve deep Prevent duplicate processing on retries; reproduce, fix and validate.
+eh-solve eco Correct the label; use the relevant file and focused check.
+eh-solve Create a low-cost SaaS; clarify requirements and propose a runnable first slice.
+```
+
+Optional examples: `eh-review Inspect current changes; do not edit`, `eh-prune assess Identify redundant billing code; do not edit`, `eh-learn resume`, `eh-adapt propose Evaluate a recurring tenant-isolation regression`, `eh-skills discover Compare PostgreSQL migration skills; do not install`, and `eh-tools assess`. Use the native `/` or `$` prefix for installed skills. See [copy-ready prompts](prompts.md) for focused workflows.

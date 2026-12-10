@@ -1,0 +1,2 @@
+# Prune — quick
+Assess the requested area, read-only by default. Verify consumers, contracts, dynamic use and regression evidence before proposing removal. Return up to five candidates with benefit/risk/checks. No quotas, speculative consolidation or unrelated cleanup. Apply only explicitly approved scope and material removals; baseline, small reversible slice, validate, report real results. Task: [describe]

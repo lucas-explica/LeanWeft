@@ -1,0 +1,57 @@
+# LeanWeft
+
+Harness de ingeniería ligero y adaptable para agentes de programación. Desarrolla y mantiene software con menos contexto, código y herramientas innecesarios, sin comprometer la corrección.
+
+[English](README.md) · [Português](README.pt-BR.md)
+
+## Inicio rápido
+
+Pega esto en Claude Code o Codex:
+
+```text
+Usa LeanWeft de https://github.com/lucas-explica/LeanWeft. Autorizo el acceso de solo lectura a este repositorio público. Lee BOOTSTRAP.md y sigue sus instrucciones en el proyecto actual. Reutiliza una instalación existente; si no existe, usa el modo sin instalación salvo que solicite la configuración nativa. No instales, cambies configuraciones ni guardes memoria sin autorización. Pregunta por mi objetivo si falta.
+```
+
+A continuación, describe tu tarea. Si el agente no puede acceder a GitHub, pega el contenido de [BOOTSTRAP.md](BOOTSTRAP.md). El modo sin instalación no requiere Python, Node.js ni servicios adicionales.
+
+## Cómo funciona
+
+LeanWeft adapta el flujo a la tarea y a su riesgo. Una pequeña corrección no necesita el mismo proceso que un producto nuevo o un cambio en un sistema crítico.
+
+- Aclara solo lo que impide la siguiente decisión segura.
+- Reutiliza código, bibliotecas y herramientas antes de introducir otros.
+- Carga instrucciones especializadas solo cuando son necesarias.
+- Valida el comportamiento y los contratos afectados, no solo el código generado.
+- Aprende de resultados verificados cuando se autoriza la persistencia.
+
+La instalación nativa predeterminada contiene una skill, `eh-solve`. Las skills adicionales, especialistas, escáneres, hooks y herramientas de aprendizaje son opcionales. No impone ningún modelo, stack de aplicación ni servicio externo.
+
+## Instalación nativa (opcional)
+
+| Cliente | Skill predeterminada | Instrucciones del proyecto |
+|---|---|---|
+| Claude Code | `/eh-solve` | `.claude/rules/eh-runtime.md` |
+| Codex | `$eh-solve` | `AGENTS.md` |
+
+Para instalar desde una copia local de confianza, consulta [mantenimiento](docs/maintenance.md) (Python 3.11+ opcional) o [adaptadores manuales](adapters/README.md) (sin Python). Las configuraciones existentes no se sobrescriben en silencio. El instalador gestionado permite previsualizar, actualizar y revertir cambios. La activación depende de la versión del cliente.
+
+## Documentación
+
+| Guía | Contenido |
+|---|---|
+| [Inicio rápido](docs/getting-started.md) | Uso sin conexión y recuperación |
+| [Flujos](docs/workflows.md) · [Prompts](docs/prompts.md) | Productos nuevos, cambios, pruebas y revisión |
+| [Eficiencia](docs/efficiency.md) | Contexto, esfuerzo y complejidad |
+| [Reutilización](docs/reuse.md) | Bibliotecas, diseño y arquitectura |
+| [Skills](docs/skills.md) · [Herramientas](docs/tools.md) | Descubrimiento y adopción selectivos |
+| [Aprendizaje](docs/learning.md) | Conocimiento del proyecto y observación local |
+| [Mantenimiento](docs/maintenance.md) · [Configuración](docs/configuration.md) | Instalación, actualizaciones y hooks opcionales |
+| [Validación](docs/validation.md) · [Benchmarks](benchmarks/README.md) | Evidencias, calidad y evaluación |
+
+## Validación y seguridad
+
+Ejecuta `python -m unittest discover -s tests -v` desde la raíz del repositorio. Las pruebas offline verifican comportamientos locales; el ahorro real de tokens y el cumplimiento de los agentes requieren evaluación con clientes reales. Consulta el protocolo de benchmarks para medirlos. LeanWeft no es un sandbox; conserva los permisos y el aislamiento del cliente. Véase [seguridad](SECURITY.md).
+
+## Contribuciones
+
+Consulta [CONTRIBUTING.md](CONTRIBUTING.md). El historial de cambios está en el [changelog](CHANGELOG.md). [Licencia MIT](LICENSE).

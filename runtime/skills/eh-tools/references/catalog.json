@@ -1,0 +1,1015 @@
+{
+  "schema": 1,
+  "languages": {
+    "javascript-typescript": [
+      "package.json",
+      "tsconfig*.json",
+      "*.js",
+      "*.jsx",
+      "*.ts",
+      "*.tsx",
+      "*.mjs",
+      "*.cjs"
+    ],
+    "python": [
+      "pyproject.toml",
+      "requirements*.txt",
+      "setup.py",
+      "setup.cfg",
+      "Pipfile",
+      "*.py"
+    ],
+    "dotnet": [
+      "*.csproj",
+      "*.fsproj",
+      "*.vbproj",
+      "*.sln",
+      "*.slnx",
+      "*.cs",
+      "*.fs",
+      "*.vb"
+    ],
+    "java": [
+      "pom.xml",
+      "*.java"
+    ],
+    "kotlin": [
+      "*.kt"
+    ],
+    "go": [
+      "go.mod",
+      "go.work",
+      "*.go"
+    ],
+    "rust": [
+      "Cargo.toml",
+      "*.rs"
+    ],
+    "php": [
+      "composer.json",
+      "*.php"
+    ],
+    "ruby": [
+      "Gemfile",
+      "*.gemspec",
+      "*.rb"
+    ],
+    "c-cpp": [
+      "*.c",
+      "*.cc",
+      "*.cpp",
+      "*.cxx",
+      "*.h",
+      "*.hpp",
+      "CMakeLists.txt",
+      "compile_commands.json"
+    ],
+    "swift": [
+      "Package.swift",
+      "*.swift",
+      "*.xcodeproj"
+    ],
+    "dart": [
+      "pubspec.yaml",
+      "*.dart"
+    ],
+    "scala": [
+      "build.sbt",
+      "*.scala"
+    ],
+    "shell": [
+      "*.sh",
+      "*.bash"
+    ],
+    "sql": [
+      "*.sql"
+    ],
+    "html-css": [
+      "*.html",
+      "*.css",
+      "*.scss"
+    ],
+    "terraform": [
+      "*.tf",
+      "*.tf.json"
+    ],
+    "lua": [
+      "*.lua"
+    ],
+    "elixir": [
+      "mix.exs",
+      "*.ex",
+      "*.exs"
+    ]
+  },
+  "tools": [
+    {
+      "id": "typescript-compiler",
+      "languages": [
+        "javascript-typescript"
+      ],
+      "needs": [
+        "typecheck"
+      ],
+      "kind": "ecosystem",
+      "source": "https://www.typescriptlang.org/docs/",
+      "signals": [
+        "tsconfig*.json"
+      ],
+      "report": "direct"
+    },
+    {
+      "id": "eslint",
+      "languages": [
+        "javascript-typescript"
+      ],
+      "needs": [
+        "lint"
+      ],
+      "kind": "external",
+      "source": "https://eslint.org/",
+      "signals": [
+        "eslint.config.*",
+        ".eslintrc*"
+      ],
+      "report": "eslint"
+    },
+    {
+      "id": "knip",
+      "languages": [
+        "javascript-typescript"
+      ],
+      "needs": [
+        "dead-code",
+        "dependencies"
+      ],
+      "kind": "external",
+      "source": "https://knip.dev/",
+      "signals": [
+        "knip.json",
+        "knip.jsonc",
+        "knip.ts",
+        "knip.config.*"
+      ],
+      "report": "knip"
+    },
+    {
+      "id": "dependency-cruiser",
+      "languages": [
+        "javascript-typescript"
+      ],
+      "needs": [
+        "architecture"
+      ],
+      "kind": "external",
+      "source": "https://github.com/sverweij/dependency-cruiser",
+      "signals": [
+        ".dependency-cruiser*"
+      ],
+      "report": "direct"
+    },
+    {
+      "id": "ruff",
+      "languages": [
+        "python"
+      ],
+      "needs": [
+        "lint",
+        "dead-code"
+      ],
+      "kind": "external",
+      "source": "https://docs.astral.sh/ruff/",
+      "signals": [
+        "ruff.toml",
+        ".ruff.toml"
+      ],
+      "report": "ruff"
+    },
+    {
+      "id": "mypy",
+      "languages": [
+        "python"
+      ],
+      "needs": [
+        "typecheck"
+      ],
+      "kind": "external",
+      "source": "https://mypy.readthedocs.io/",
+      "signals": [
+        "mypy.ini",
+        ".mypy.ini"
+      ],
+      "report": "direct"
+    },
+    {
+      "id": "radon",
+      "languages": [
+        "python"
+      ],
+      "needs": [
+        "complexity"
+      ],
+      "kind": "external",
+      "source": "https://github.com/rubik/radon",
+      "signals": [],
+      "report": "direct"
+    },
+    {
+      "id": "dotnet-analyzers",
+      "languages": [
+        "dotnet"
+      ],
+      "needs": [
+        "lint",
+        "complexity"
+      ],
+      "kind": "ecosystem",
+      "source": "https://learn.microsoft.com/dotnet/fundamentals/code-analysis/overview",
+      "signals": [
+        "Directory.Build.props",
+        ".editorconfig"
+      ],
+      "report": "sarif"
+    },
+    {
+      "id": "dotnet-build",
+      "languages": [
+        "dotnet"
+      ],
+      "needs": [
+        "typecheck"
+      ],
+      "kind": "ecosystem",
+      "source": "https://learn.microsoft.com/dotnet/core/tools/",
+      "signals": [],
+      "report": "direct"
+    },
+    {
+      "id": "dotnet-test",
+      "languages": [
+        "dotnet"
+      ],
+      "needs": [
+        "test"
+      ],
+      "kind": "ecosystem",
+      "source": "https://learn.microsoft.com/dotnet/core/tools/",
+      "signals": [],
+      "report": "direct"
+    },
+    {
+      "id": "netarchtest",
+      "languages": [
+        "dotnet"
+      ],
+      "needs": [
+        "architecture"
+      ],
+      "kind": "external",
+      "source": "https://github.com/BenMorris/NetArchTest",
+      "signals": [],
+      "report": "direct"
+    },
+    {
+      "id": "pmd",
+      "languages": [
+        "java"
+      ],
+      "needs": [
+        "lint",
+        "complexity"
+      ],
+      "kind": "external",
+      "source": "https://pmd.github.io/pmd/",
+      "signals": [
+        "pmd.xml",
+        "pmd-ruleset.xml"
+      ],
+      "report": "direct"
+    },
+    {
+      "id": "checkstyle",
+      "languages": [
+        "java"
+      ],
+      "needs": [
+        "lint"
+      ],
+      "kind": "external",
+      "source": "https://checkstyle.org/",
+      "signals": [
+        "checkstyle.xml"
+      ],
+      "report": "direct"
+    },
+    {
+      "id": "archunit",
+      "languages": [
+        "java"
+      ],
+      "needs": [
+        "architecture"
+      ],
+      "kind": "external",
+      "source": "https://www.archunit.net/",
+      "signals": [],
+      "report": "direct"
+    },
+    {
+      "id": "import-linter",
+      "languages": [
+        "python"
+      ],
+      "needs": [
+        "architecture"
+      ],
+      "kind": "external",
+      "source": "https://github.com/seddonym/import-linter",
+      "signals": [
+        ".importlinter"
+      ],
+      "report": "direct"
+    },
+    {
+      "id": "detekt",
+      "languages": [
+        "kotlin"
+      ],
+      "needs": [
+        "lint",
+        "complexity"
+      ],
+      "kind": "external",
+      "source": "https://detekt.dev/",
+      "signals": [
+        "detekt.yml",
+        "detekt.yaml"
+      ],
+      "report": "sarif"
+    },
+    {
+      "id": "go-vet",
+      "languages": [
+        "go"
+      ],
+      "needs": [
+        "lint"
+      ],
+      "kind": "ecosystem",
+      "source": "https://pkg.go.dev/cmd/vet",
+      "signals": [],
+      "report": "direct"
+    },
+    {
+      "id": "go-test",
+      "languages": [
+        "go"
+      ],
+      "needs": [
+        "test",
+        "typecheck"
+      ],
+      "kind": "ecosystem",
+      "source": "https://pkg.go.dev/cmd/go",
+      "signals": [],
+      "report": "direct"
+    },
+    {
+      "id": "staticcheck",
+      "languages": [
+        "go"
+      ],
+      "needs": [
+        "lint",
+        "dead-code"
+      ],
+      "kind": "external",
+      "source": "https://staticcheck.dev/",
+      "signals": [
+        "staticcheck.conf"
+      ],
+      "report": "direct"
+    },
+    {
+      "id": "govulncheck",
+      "languages": [
+        "go"
+      ],
+      "needs": [
+        "security"
+      ],
+      "kind": "external",
+      "source": "https://go.dev/security/vuln/",
+      "signals": [],
+      "report": "direct"
+    },
+    {
+      "id": "cargo-clippy",
+      "languages": [
+        "rust"
+      ],
+      "needs": [
+        "lint"
+      ],
+      "kind": "ecosystem",
+      "source": "https://doc.rust-lang.org/clippy/",
+      "signals": [
+        "clippy.toml",
+        ".clippy.toml"
+      ],
+      "report": "direct"
+    },
+    {
+      "id": "cargo-check",
+      "languages": [
+        "rust"
+      ],
+      "needs": [
+        "typecheck"
+      ],
+      "kind": "ecosystem",
+      "source": "https://doc.rust-lang.org/cargo/commands/cargo-check.html",
+      "signals": [],
+      "report": "direct"
+    },
+    {
+      "id": "cargo-test",
+      "languages": [
+        "rust"
+      ],
+      "needs": [
+        "test"
+      ],
+      "kind": "ecosystem",
+      "source": "https://doc.rust-lang.org/cargo/commands/cargo-test.html",
+      "signals": [],
+      "report": "direct"
+    },
+    {
+      "id": "phpstan",
+      "languages": [
+        "php"
+      ],
+      "needs": [
+        "lint",
+        "typecheck"
+      ],
+      "kind": "external",
+      "source": "https://phpstan.org/",
+      "signals": [
+        "phpstan.neon",
+        "phpstan.neon.dist"
+      ],
+      "report": "direct"
+    },
+    {
+      "id": "rubocop",
+      "languages": [
+        "ruby"
+      ],
+      "needs": [
+        "lint",
+        "complexity"
+      ],
+      "kind": "external",
+      "source": "https://docs.rubocop.org/",
+      "signals": [
+        ".rubocop.yml",
+        ".rubocop.yaml"
+      ],
+      "report": "direct"
+    },
+    {
+      "id": "clang-tidy",
+      "languages": [
+        "c-cpp"
+      ],
+      "needs": [
+        "lint"
+      ],
+      "kind": "external",
+      "source": "https://clang.llvm.org/extra/clang-tidy/",
+      "signals": [
+        ".clang-tidy"
+      ],
+      "report": "direct"
+    },
+    {
+      "id": "cppcheck",
+      "languages": [
+        "c-cpp"
+      ],
+      "needs": [
+        "lint"
+      ],
+      "kind": "external",
+      "source": "https://cppcheck.sourceforge.io/",
+      "signals": [],
+      "report": "direct"
+    },
+    {
+      "id": "swiftlint",
+      "languages": [
+        "swift"
+      ],
+      "needs": [
+        "lint",
+        "complexity"
+      ],
+      "kind": "external",
+      "source": "https://github.com/realm/SwiftLint",
+      "signals": [
+        ".swiftlint.yml"
+      ],
+      "report": "direct"
+    },
+    {
+      "id": "swift-test",
+      "languages": [
+        "swift"
+      ],
+      "needs": [
+        "test"
+      ],
+      "kind": "ecosystem",
+      "source": "https://www.swift.org/documentation/package-manager/",
+      "signals": [],
+      "report": "direct"
+    },
+    {
+      "id": "dart-analyze",
+      "languages": [
+        "dart"
+      ],
+      "needs": [
+        "lint",
+        "typecheck"
+      ],
+      "kind": "ecosystem",
+      "source": "https://dart.dev/tools/dart-analyze",
+      "signals": [
+        "analysis_options.yaml"
+      ],
+      "report": "direct"
+    },
+    {
+      "id": "dart-test",
+      "languages": [
+        "dart"
+      ],
+      "needs": [
+        "test"
+      ],
+      "kind": "ecosystem",
+      "source": "https://dart.dev/tools/dart-test",
+      "signals": [],
+      "report": "direct"
+    },
+    {
+      "id": "scalafix",
+      "languages": [
+        "scala"
+      ],
+      "needs": [
+        "lint"
+      ],
+      "kind": "external",
+      "source": "https://scalacenter.github.io/scalafix/",
+      "signals": [
+        ".scalafix.conf"
+      ],
+      "report": "direct"
+    },
+    {
+      "id": "shellcheck",
+      "languages": [
+        "shell"
+      ],
+      "needs": [
+        "lint"
+      ],
+      "kind": "external",
+      "source": "https://www.shellcheck.net/",
+      "signals": [
+        ".shellcheckrc"
+      ],
+      "report": "direct"
+    },
+    {
+      "id": "sqlfluff",
+      "languages": [
+        "sql"
+      ],
+      "needs": [
+        "lint"
+      ],
+      "kind": "external",
+      "source": "https://docs.sqlfluff.com/",
+      "signals": [
+        ".sqlfluff"
+      ],
+      "report": "direct"
+    },
+    {
+      "id": "stylelint",
+      "languages": [
+        "html-css"
+      ],
+      "needs": [
+        "lint"
+      ],
+      "kind": "external",
+      "source": "https://stylelint.io/",
+      "signals": [
+        ".stylelintrc*",
+        "stylelint.config.*"
+      ],
+      "report": "direct"
+    },
+    {
+      "id": "tflint",
+      "languages": [
+        "terraform"
+      ],
+      "needs": [
+        "lint"
+      ],
+      "kind": "external",
+      "source": "https://github.com/terraform-linters/tflint",
+      "signals": [
+        ".tflint.hcl"
+      ],
+      "report": "sarif"
+    },
+    {
+      "id": "luacheck",
+      "languages": [
+        "lua"
+      ],
+      "needs": [
+        "lint"
+      ],
+      "kind": "external",
+      "source": "https://github.com/lunarmodules/luacheck",
+      "signals": [
+        ".luacheckrc"
+      ],
+      "report": "direct"
+    },
+    {
+      "id": "credo",
+      "languages": [
+        "elixir"
+      ],
+      "needs": [
+        "lint",
+        "complexity"
+      ],
+      "kind": "external",
+      "source": "https://github.com/rrrene/credo",
+      "signals": [
+        ".credo.exs"
+      ],
+      "report": "direct"
+    },
+    {
+      "id": "mix-test",
+      "languages": [
+        "elixir"
+      ],
+      "needs": [
+        "test"
+      ],
+      "kind": "ecosystem",
+      "source": "https://hexdocs.pm/mix/Mix.Tasks.Test.html",
+      "signals": [],
+      "report": "direct"
+    },
+    {
+      "id": "jscpd",
+      "languages": [
+        "javascript-typescript",
+        "python",
+        "dotnet",
+        "java",
+        "kotlin",
+        "go",
+        "rust",
+        "php",
+        "ruby",
+        "c-cpp",
+        "swift",
+        "dart",
+        "scala",
+        "shell",
+        "sql",
+        "html-css",
+        "lua",
+        "elixir"
+      ],
+      "needs": [
+        "duplication"
+      ],
+      "kind": "external",
+      "source": "https://github.com/kucherenko/jscpd",
+      "signals": [
+        ".jscpd.json",
+        "jscpd.json"
+      ],
+      "report": "jscpd"
+    },
+    {
+      "id": "pmd-cpd",
+      "languages": [
+        "javascript-typescript",
+        "python",
+        "dotnet",
+        "java",
+        "kotlin",
+        "go",
+        "rust",
+        "php",
+        "ruby",
+        "c-cpp",
+        "swift",
+        "dart",
+        "scala",
+        "sql",
+        "html-css",
+        "lua"
+      ],
+      "needs": [
+        "duplication"
+      ],
+      "kind": "external",
+      "source": "https://pmd.github.io/pmd/",
+      "signals": [],
+      "report": "direct"
+    },
+    {
+      "id": "lizard",
+      "languages": [
+        "javascript-typescript",
+        "python",
+        "dotnet",
+        "java",
+        "kotlin",
+        "go",
+        "rust",
+        "php",
+        "ruby",
+        "c-cpp",
+        "swift",
+        "scala",
+        "lua"
+      ],
+      "needs": [
+        "complexity"
+      ],
+      "kind": "external",
+      "source": "https://github.com/terryyin/lizard",
+      "signals": [],
+      "report": "direct"
+    },
+    {
+      "id": "semgrep",
+      "languages": [
+        "javascript-typescript",
+        "python",
+        "dotnet",
+        "java",
+        "kotlin",
+        "go",
+        "rust",
+        "php",
+        "ruby",
+        "c-cpp",
+        "swift",
+        "scala",
+        "shell",
+        "terraform",
+        "lua"
+      ],
+      "needs": [
+        "security"
+      ],
+      "kind": "external",
+      "source": "https://semgrep.dev/docs/supported-languages",
+      "signals": [
+        ".semgrep.yml",
+        ".semgrep.yaml"
+      ],
+      "report": "sarif"
+    },
+    {
+      "id": "git-growth",
+      "languages": [
+        "*"
+      ],
+      "needs": [
+        "growth"
+      ],
+      "kind": "bundled",
+      "source": "https://git-scm.com/docs/git-diff",
+      "signals": [],
+      "report": "growth"
+    },
+    {
+      "id": "native-symbols",
+      "languages": [
+        "*"
+      ],
+      "needs": [
+        "navigation"
+      ],
+      "kind": "native",
+      "source": "https://microsoft.github.io/language-server-protocol/",
+      "signals": [],
+      "report": "direct"
+    },
+    {
+      "id": "serena",
+      "languages": [
+        "*"
+      ],
+      "needs": [
+        "navigation"
+      ],
+      "kind": "external",
+      "source": "https://github.com/oraios/serena",
+      "signals": [],
+      "report": "direct"
+    },
+    {
+      "id": "oasdiff",
+      "languages": [
+        "*"
+      ],
+      "needs": [
+        "api-compatibility"
+      ],
+      "kind": "external",
+      "source": "https://github.com/oasdiff/oasdiff",
+      "signals": [
+        "openapi.yaml",
+        "openapi.json"
+      ],
+      "report": "direct"
+    },
+    {
+      "id": "buf-breaking",
+      "languages": [
+        "*"
+      ],
+      "needs": [
+        "api-compatibility"
+      ],
+      "kind": "external",
+      "source": "https://buf.build/docs/breaking/",
+      "signals": [
+        "buf.yaml",
+        "buf.work.yaml"
+      ],
+      "report": "direct"
+    },
+    {
+      "id": "playwright",
+      "languages": [
+        "*"
+      ],
+      "needs": [
+        "ui"
+      ],
+      "kind": "external",
+      "source": "https://playwright.dev/",
+      "signals": [
+        "playwright.config.ts",
+        "playwright.config.js"
+      ],
+      "report": "direct"
+    },
+    {
+      "id": "axe-core",
+      "languages": [
+        "*"
+      ],
+      "needs": [
+        "accessibility"
+      ],
+      "kind": "external",
+      "source": "https://github.com/dequelabs/axe-core",
+      "signals": [],
+      "report": "direct"
+    },
+    {
+      "id": "pa11y",
+      "languages": [
+        "*"
+      ],
+      "needs": [
+        "accessibility"
+      ],
+      "kind": "external",
+      "source": "https://github.com/pa11y/pa11y",
+      "signals": [
+        ".pa11yci"
+      ],
+      "report": "direct"
+    },
+    {
+      "id": "osv-scanner",
+      "languages": [
+        "*"
+      ],
+      "needs": [
+        "supply-chain"
+      ],
+      "kind": "external",
+      "source": "https://google.github.io/osv-scanner/",
+      "signals": [
+        "osv-scanner.toml"
+      ],
+      "report": "direct"
+    },
+    {
+      "id": "gitleaks",
+      "languages": [
+        "*"
+      ],
+      "needs": [
+        "secrets"
+      ],
+      "kind": "external",
+      "source": "https://github.com/gitleaks/gitleaks",
+      "signals": [
+        ".gitleaks.toml"
+      ],
+      "report": "sarif"
+    },
+    {
+      "id": "k6",
+      "languages": [
+        "*"
+      ],
+      "needs": [
+        "load-test"
+      ],
+      "kind": "external",
+      "source": "https://github.com/grafana/k6",
+      "signals": [],
+      "report": "direct"
+    },
+    {
+      "id": "agnix",
+      "languages": [
+        "*"
+      ],
+      "needs": [
+        "harness-config"
+      ],
+      "kind": "external",
+      "source": "https://github.com/agent-sh/agnix",
+      "signals": [],
+      "report": "sarif"
+    },
+    {
+      "id": "agentshield",
+      "languages": [
+        "*"
+      ],
+      "needs": [
+        "harness-security"
+      ],
+      "kind": "external",
+      "source": "https://github.com/affaan-m/agentshield",
+      "signals": [],
+      "report": "direct"
+    },
+    {
+      "id": "skillspector",
+      "languages": [
+        "*"
+      ],
+      "needs": [
+        "skill-security"
+      ],
+      "kind": "external",
+      "source": "https://github.com/NVIDIA/SkillSpector",
+      "signals": [],
+      "report": "direct"
+    },
+    {
+      "id": "cisco-skill-scanner",
+      "languages": [
+        "*"
+      ],
+      "needs": [
+        "skill-security"
+      ],
+      "kind": "external",
+      "source": "https://github.com/cisco-ai-defense/skill-scanner",
+      "signals": [],
+      "report": "direct"
+    }
+  ]
+}

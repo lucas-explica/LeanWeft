@@ -1,0 +1,26 @@
+{
+  "example_only": true,
+  "tasks": [
+    "initial-feature",
+    "input-validation",
+    "bug-regression",
+    "filtering",
+    "pagination",
+    "authorization",
+    "error-contract",
+    "idempotency",
+    "persistence",
+    "concurrency",
+    "logging",
+    "dependency-review",
+    "refactor",
+    "performance",
+    "documentation",
+    "configuration",
+    "recovery",
+    "compatibility",
+    "prune-assessment",
+    "no-change-review"
+  ],
+  "note": "Replace with frozen task descriptions, fixture and independent acceptance criteria before recording actual runs."
+}

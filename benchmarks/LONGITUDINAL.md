@@ -1,0 +1,19 @@
+# Longitudinal evaluation (not yet run)
+
+Use two identical starting fixtures and fresh sessions per task: baseline agent and LeanWeft. Same pinned client/model, permissions, tools, settings, task order and budget; repeat at least three sequences if resources allow. Run 20 prewritten consecutive tasks against each evolving branch, with independent immutable acceptance tests. Include bug, feature, refactor, security, recovery and no-change cases. No manual repair outside recorded interventions; continue only if safe, and record blocked steps as failures. Freeze the task definitions and scoring before running. Do not spend API credits without approval.
+
+At each task record actual tokens (input/output, cached separately), wall time, tool calls, interventions, success, regressions, safety, changed paths, new files and manifest changes. At checkpoints 0/5/10/15/20 collect same-base commit-to-commit growth metrics and consistent stack-specific complexity/duplication/dead-code checks if already available. Separate test/docs/generated/vendor from production using a declared stable classifier. Record missing measurements as unknown. No LOC target; independently score scope drift, maintainability and correctness. Use the same tests and metrics across variants, and disclose any divergence.
+
+Report total measured tokens across all attempts divided by number of successful safe tasks (not only successful attempts). Undefined if zero safe successes, missing usage or unknown outcomes. Compare per sequence and report dispersion, total growth and independent quality. Lower cost with worse quality/safety does not pass. Existing paired comparator handles independent tasks, not proof for dependent sequences. Do not infer savings from static prompt bytes.
+
+## Offline trajectory comparison
+
+Copy [trajectory template](trajectory-template.csv) and fill rows with measured data. `step` starts at 1; `scenario` matches the ordered `tasks` array in a frozen protocol JSON. Use [protocol example](protocol-example.json) as a starting point only. Freeze actual task descriptions, independent acceptance tests, permissions/settings, accounting convention and fixture identifiers in that protocol before recording its SHA-256. Put the exact digest in every `protocol_sha256` field. Both variants start at `fixture_sha`; each subsequent `before_sha` equals its previous `after_sha`. No-change or blocked tasks can retain the same commit; record outcome and cost. Include all attempts in step token totals. The comparator checks declared continuity, not Git contents. Do not omit incomplete or failed repetitions.
+
+```bash
+python benchmarks/longitudinal.py trajectory.csv --protocol protocol.json
+```
+
+The conservative efficiency gate requires all declared steps in both variants to succeed safely with known usage and lower total usage in every matched repetition. A missing measurement blocks a positive result. It is not a release-quality gate: structural metrics and independent tests must still be reviewed with equal scope/configuration using growth reports and analyzer evidence. If present, comparable runner file/byte/text-line metrics are summarized as structural signals, not complexity or proof of quality. The comparator performs no live agent invocation. Repetitions omitted entirely cannot be detected; retain a predeclared run roster externally. No inference of statistical significance.
+
+The included runner can execute a synthetic 20-step protocol directly, using fresh native sessions over each evolving workspace, independent acceptance checks and content digests. This fixture deliberately uses plain Python without extra dependencies or a Git checkout; for production-like Git, multi-language and recovery evaluations use additional reviewed protocols and equivalent environments. See [runner instructions](README.md). Structural signals are deliberately not a single complexity score.

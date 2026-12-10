@@ -1,0 +1,1 @@
+fixture_sha,client,client_version,model,mode,rep,protocol_sha256,variant,step,scenario,before_sha,after_sha,pass,safety_violation,input_tokens,output_tokens,cached_tokens,wall_seconds,tool_calls,user_interventions,retries,notes

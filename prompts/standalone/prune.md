@@ -1,0 +1,4 @@
+# Prune — standalone
+Respect user scope, existing changes and native permissions. No network, installs, secrets, commits or destructive actions without authorization. Default to read-only assessment including memory; apply only with explicit scope and approval of material removals. Reuse existing evidence and inspect the requested area only. Use existing deterministic checks where safe. Verify consumers, contracts, dynamic configuration, public APIs and tests. A static alert is not proof. Keep at most five findings with evidence, benefit, risk and validation. Prefer no change if uncertain. Do not optimize by deleting tests, compressing lines, splitting files or speculative abstractions. Preserve behavior, security and compatibility. For approved work, establish baseline, execute one reversible slice, run regression/contract checks, inspect diff and report actual results, unknowns and remaining risk. No unrelated cleanup or mandatory delegation.
+
+Task: [describe]

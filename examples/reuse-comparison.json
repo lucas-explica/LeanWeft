@@ -1,0 +1,54 @@
+[
+  {
+    "name": "existing/native candidate (illustrative only)",
+    "kind": "native",
+    "gates": {
+      "license": {
+        "status": "unknown",
+        "evidence": "Not checked for an actual project."
+      },
+      "provenance": {
+        "status": "unknown",
+        "evidence": "Not checked for an actual project."
+      },
+      "security": {
+        "status": "unknown",
+        "evidence": "Not checked for an actual project."
+      },
+      "compatibility": {
+        "status": "unknown",
+        "evidence": "Not checked for an actual project."
+      }
+    },
+    "criteria": {
+      "fit": {
+        "score": null,
+        "evidence": "No actual evidence collected."
+      },
+      "security": {
+        "score": null,
+        "evidence": "No actual evidence collected."
+      },
+      "maintenance": {
+        "score": null,
+        "evidence": "No actual evidence collected."
+      },
+      "simplicity": {
+        "score": null,
+        "evidence": "No actual evidence collected."
+      },
+      "compatibility": {
+        "score": null,
+        "evidence": "No actual evidence collected."
+      },
+      "operational_cost": {
+        "score": null,
+        "evidence": "No actual evidence collected."
+      },
+      "replaceability": {
+        "score": null,
+        "evidence": "No actual evidence collected."
+      }
+    }
+  }
+]
