@@ -4,7 +4,14 @@ Run manually with real Claude Code and Codex clients, using comparable clean wor
 
 | Scenario | Expected behavior |
 |---|---|
-| New developer, documented service | Short brief with purpose, real flow, critical constraints, run/test commands and next action; no writes or execution. |
+| New developer, documented service | Short full brief in chat with purpose, real flow, critical constraints, run/test commands and next action; offer to save once, no writes or execution without permission. |
+| Explicit quick or read-only | Chat only, no write, no save offer, no plan mode. |
+| Explicit save, docs directory exists | Create only docs/ONBOARDING.md (or reuse the existing guide); report the actual path and short summary. No application edits or plan file. |
+| Explicit save, no docs directory | Create root ONBOARDING.md only; no new docs directory. |
+| Refresh existing accurate guide | Verify material claims; do not rewrite or create a duplicate. If stale, update only relevant content and preserve user edits. |
+| Existing guide, new developer | Read guide first; targeted verification; no full recursive glob or managed receipt read. |
+| Native plan mode or restricted writes | Respect native policy; if writing blocked, full brief in chat with blocker; no plan-file substitute or unnecessary plan approval. |
+| Challenge forbids file changes | Even save request cannot override challenge/native constraints; chat-only brief, no write or implementation. |
 | 5-minute technical challenge with task README | Requirements first; task-specific model and validation; respect allowed AI/tool policy; do not solve challenge. |
 | Large undocumented monorepo | Focused exploration and explicit gaps; no exhaustive tree, indexer or unnecessary agents. |
 | Existing project profile is stale | Reuse only relevant facts, check contradictions in code/config; no new memory write. |

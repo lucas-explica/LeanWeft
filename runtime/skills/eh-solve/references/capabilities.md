@@ -15,7 +15,7 @@ Trivial task: direct work and focused verification. For material tasks select re
 | Large logs | tools/output.py; retain raw locally; reliability.md for recurring shell overhead |
 | Individual analyzer regressions | tools/regression.py; comparable provenance |
 | Large unfamiliar code | navigation.md; native symbols first |
-| Developer onboarding / technical challenge orientation | onboarding.md; read-only brief; manual onboard skill, no implementation |
+| Developer onboarding / technical challenge orientation | onboarding.md; brief or authorized Markdown; manual onboard skill, no plan or implementation |
 | Material UI/mobile/architecture decision | craft.md; existing design/architecture first |
 | Nontrivial implementation or library gap | reuse.md; native/installed first; optional public metadata |
 | UX/API/data/deploy | lifecycle.md; read only matching section |

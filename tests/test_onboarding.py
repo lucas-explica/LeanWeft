@@ -49,10 +49,32 @@ class OnboardingTests(unittest.TestCase):
                        'do not run them by default', 'never hide a risk'):
             self.assertIn(phrase, reference)
         bootstrap = (ROOT / 'BOOTSTRAP.md').read_text(encoding='utf-8')
-        self.assertIn('Onboard: read-only 5–10 min brief', bootstrap)
+        self.assertIn('Onboard: 5–10 min brief', bootstrap)
+        self.assertIn('save only if authorized; no plan; stop', bootstrap)
 
     def test_router_retains_single_entry_and_onboarding_is_early(self):
         router = (ROOT / 'runtime/skills/eh-solve/SKILL.md').read_text(encoding='utf-8')
         self.assertLess(router.index('Onboarding only:'), router.index('New product/unclear feature:'))
-        self.assertIn('return a read-only brief and stop', router)
+        self.assertIn('brief or authorized Markdown; stop', router)
         self.assertIn('read references/security.md before design/edit', router)
+
+    def test_document_delivery_policy_and_reuse(self):
+        # Static instruction contract, not proof that a native agent follows it.
+        reference = (ROOT / 'runtime/skills/eh-solve/references/onboarding.md').read_text(encoding='utf-8')
+        for phrase in ('offer once to save it as Markdown', 'explicitly authorized Markdown guide',
+                       '`quick`', '`save` or `refresh`', 'do not enter plan mode',
+                       'never use a plan file', 'existing developer onboarding guide first',
+                       'repository-wide recursive glob', 'harness ownership receipts',
+                       '`docs/ONBOARDING.md`', 'root `ONBOARDING.md`',
+                       'Never write outside the project', 'preserve existing useful sections',
+                       'do not rewrite an already accurate guide', 'return the full brief in chat',
+                       'not a second full brief', 'Do not commit, push'):
+            with self.subTest(phrase=phrase):
+                self.assertIn(phrase, reference)
+        skill = (ROOT / 'runtime/skills/eh-onboard/SKILL.md').read_text(encoding='utf-8')
+        self.assertIn('authorized Markdown guide', skill)
+        self.assertIn('No plan mode', skill)
+        quick = (ROOT / 'prompts/quick/onboard.md').read_text(encoding='utf-8')
+        for phrase in ('quick means chat only', 'save/refresh authorizes only the guide',
+                       'docs/ONBOARDING.md', 'Never use a plan file', 'No plan mode'):
+            self.assertIn(phrase, quick)
