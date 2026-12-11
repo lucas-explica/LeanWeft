@@ -13,7 +13,7 @@ from install import CORE, runtime_entries, EXPLICIT
 class EngineeringCoreTests(unittest.TestCase):
     def test_profiles_and_single_automatic_entry(self):
         for target, base in [('claude','.claude'),('codex','.agents')]:
-            for selection,count in [(['lean'],1),(['core'],11),(['all'],21),(['core','tools'],12)]:
+            for selection,count in [(['lean'],1),(['core'],11),(['all'],22),(['core','tools'],12)]:
                 with self.subTest(target=target,selection=selection):
                     entries=runtime_entries(target,selection)
                     skills={p.parent.name[3:]:p for p in entries if p.name=='SKILL.md'}

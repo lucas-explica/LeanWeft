@@ -26,6 +26,10 @@ LeanWeft adapts the workflow to the task and its risk. A small fix should not re
 
 The default native installation includes 11 engineering skills, with `eh-solve` as the sole automatic entry point. Product, architecture, implementation, testing, security and delivery instructions are loaded as needed. Choose `--skills lean` for a router-only install or `--skills all` for all capabilities. Specialists, scanners, hooks and learning tools are optional. No model, application stack or external service is imposed.
 
+## Developer onboarding
+
+New to a codebase or starting a technical challenge? Ask: `Use LeanWeft to onboard me in 5–10 minutes.` Get the minimum context to contribute with AI, not a full codebase course. See [onboarding](docs/onboarding.md).
+
 ## Native installation (optional)
 
 ### Let your agent install it

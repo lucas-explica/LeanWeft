@@ -12,4 +12,6 @@ For standalone `eh-discover`, `eh-architect` or `eh-init` without `eh-solve`, al
 
 Without `eh-solve`, also copy its `references/security.md` into `references/` of each selected architect, implement, review, deliver or security skill. With the router installed reuse its single copy.
 
+For optional `eh-onboard` without `eh-solve`, copy `runtime/skills/eh-solve/references/onboarding.md` into `eh-onboard/references/` on either platform. With the router installed, reuse its single copy.
+
 For the optional legacy `eh-orchestrate` command, reuse `runtime/skills/eh-solve/references/` beside it when copying manually. Do not install both routers unless compatibility is necessary.

@@ -14,6 +14,7 @@ Start with [getting started](getting-started.md) or use a standalone prompt in a
 | init | [Quick](../prompts/quick/init.md) | [Standalone](../prompts/standalone/init.md) |
 | investigate | [Quick](../prompts/quick/investigate.md) | [Standalone](../prompts/standalone/investigate.md) |
 | learn | [Quick](../prompts/quick/learn.md) | [Standalone](../prompts/standalone/learn.md) |
+| onboard | [Quick](../prompts/quick/onboard.md) | [Standalone](../prompts/standalone/onboard.md) |
 | orchestrate | [Quick](../prompts/quick/orchestrate.md) | [Standalone](../prompts/standalone/orchestrate.md) |
 | perf | [Quick](../prompts/quick/perf.md) | [Standalone](../prompts/standalone/perf.md) |
 | plan | [Quick](../prompts/quick/plan.md) | [Standalone](../prompts/standalone/plan.md) |

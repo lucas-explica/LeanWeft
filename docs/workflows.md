@@ -4,6 +4,7 @@
 
 | Task | Typical route |
 |---|---|
+| Developer onboarding | [5–10 minute read-only brief](onboarding.md) → first task with AI |
 | Small change | Inspect → edit → focused check |
 | Bug | Reproduce → fix → regression check |
 | Feature | Clarify acceptance → implement a small slice → validate |

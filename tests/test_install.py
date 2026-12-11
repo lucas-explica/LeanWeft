@@ -43,7 +43,7 @@ class InstallerTests(unittest.TestCase):
     def test_install_repeat(self):
         self.setup(); old=self.snapshot(); self.setup(); self.assertEqual(self.snapshot(),old)
         self.assertEqual(len(list((self.claude/'agents').glob('*.md'))),5)
-        self.assertEqual(len(list((self.claude/'skills').glob('*/SKILL.md'))),22)
+        self.assertEqual(len(list((self.claude/'skills').glob('*/SKILL.md'))),23)
         for name in ('discover','architect','init','orchestrate','adapt'):
             self.assertTrue((self.claude/'skills'/f'eh-{name}'/'SKILL.md').is_file())
     def test_greenfield_subset(self):

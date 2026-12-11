@@ -26,6 +26,10 @@ O LeanWeft adapta o fluxo à tarefa e ao seu risco. Uma pequena correção não 
 
 A instalação nativa padrão inclui 11 skills de engenharia, com `eh-solve` como única entrada automática. Produto, arquitetura, implementação, testes, segurança e entrega são carregados conforme a necessidade. Use `--skills lean` para instalar apenas o roteador ou `--skills all` para todas as capacidades. Especialistas, scanners, hooks e ferramentas de aprendizado são opcionais. Nenhum modelo, stack de aplicação ou serviço externo é imposto.
 
+## Onboarding de desenvolvedores
+
+Chegou a um projeto ou desafio técnico? Peça: `Use o LeanWeft para fazer meu onboarding em 5–10 minutos.` Receba o contexto mínimo para contribuir com IA, não um curso sobre todo o código. Veja [onboarding](docs/onboarding.md).
+
 ## Instalação nativa (opcional)
 
 ### Deixe a IA instalar para você

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- AI-native developer onboarding: read-only, 5–10 minute brief, task-aware discovery, optional manual skill and copy-only prompts; no new default skill or dependency.
+
 ## 3.4.0
 
 - Default engineering core (11 skills); only solve is automatic. Router-only and full profiles remain explicit; upgrades preserve the current selection unless requested.

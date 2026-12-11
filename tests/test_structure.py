@@ -5,7 +5,7 @@ import unittest
 ROOT=Path(__file__).resolve().parents[1]
 class StructureTests(unittest.TestCase):
     def test_manifest_and_invocation(self):
-        skills=list((ROOT/'runtime/skills').glob('*/SKILL.md'));self.assertEqual(len(skills),21)
+        skills=list((ROOT/'runtime/skills').glob('*/SKILL.md'));self.assertEqual(len(skills),22)
         automatic=[]
         for f in skills:
             self.assertTrue(f.read_text(encoding='utf-8').startswith('---\n'))

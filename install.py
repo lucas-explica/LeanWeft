@@ -147,6 +147,7 @@ def runtime_entries(target, requested, agents=False, source=ROOT):
         refs = (runtime/'skills/eh-solve/references') if n == 'orchestrate' and not legacy else known[n].parent / 'references'
         if 'solve' not in names:
             shared_names = (['greenfield.md'] if n in ('discover', 'architect', 'init') else []) + (['security.md'] if n in ('architect', 'implement', 'review', 'deliver', 'security') else [])
+            if n == 'onboard': shared_names.append('onboarding.md')
             for name in shared_names:
                 shared = runtime/'skills/eh-solve/references'/name
                 if shared.is_file():
