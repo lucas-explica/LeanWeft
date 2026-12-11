@@ -1,10 +1,12 @@
 # Adaptive Skill Resolver
 
-An optional workflow, not a runtime service or required package manager. It is intended for a verified gap during onboarding, architecture planning or a task. Ordinary tasks and offline mode stay unchanged.
+An on-demand workflow bundled with the router, not a runtime service or required package manager. The standalone command remains optional. It is intended for a verified capability gap or explicit request; ordinary tasks and offline mode stay unchanged.
 
 ## Start
 
-For an unmanaged installation, add just the resolver instructions:
+Ask the agent: `Use LeanWeft to find a skill for this capability gap and, after my approval, install and verify it.` No additional skill selection or manual command construction is required in a current router installation. The agent uses the installed or bundled procedure. If a trusted checkout, client capability or authorization is missing, it reports the blocker rather than inventing an install.
+
+For advanced users who want the standalone command, add just the resolver instructions to an unmanaged installation:
 
 ```bash
 python install.py --project /path/to/project --target claude --skills skills

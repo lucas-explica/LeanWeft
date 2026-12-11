@@ -209,6 +209,25 @@ def runtime_entries(target, requested, agents=False, source=ROOT):
             if entropy.is_symlink() or not entropy.is_file():
                 raise ValueError('Unsafe bundled reference: '+str(entropy))
             entries[base/'entropy.md'] = entropy.read_bytes()
+    # Source marker preserves exact rendering for historical adoption. Resolver
+    # instructions are data references, never additional discoverable skills.
+    if router and (runtime/'skills/eh-solve/references/capability-management.md').is_file():
+        base = skills/('eh-'+router)/'references'
+        for n, filenames in (('skills', ('providers.md', 'evaluation.md', 'security.md')),
+                             ('tools', ('catalog.json', 'review.md'))):
+            if n in names:
+                continue
+            stage = known[n]
+            if stage.is_symlink() or not stage.is_file():
+                raise ValueError('Unsafe bundled stage: '+str(stage))
+            # Keep the canonical body; only rebase its local Markdown links.
+            body = stage.read_text(encoding='utf-8').replace('](references/', ']('+n+'-')
+            entries[base/('stage-'+n+'.md')] = body.encode('utf-8')
+            for filename in filenames:
+                ref = stage.parent/'references'/filename
+                if ref.is_symlink() or not ref.is_file():
+                    raise ValueError('Unsafe bundled reference: '+str(ref))
+                entries[base/(n+'-'+filename)] = ref.read_bytes()
     rules = (runtime/'rules/eh-runtime.md').read_bytes()
     if target=='claude':
         entries[Path('.claude/rules/eh-runtime.md')] = rules

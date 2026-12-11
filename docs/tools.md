@@ -1,10 +1,10 @@
 # Adaptive tooling
 
-Tools follow the same principle as skills: no gap, no installation. For application security see [security](security.md). The core is language-agnostic; the resolver stays optional. The optional `eh-tools` skill is usable in Claude Code (`/eh-tools assess`), Codex (`$eh-tools assess`) or copy-only mode. For an unmanaged installation, add the resolver instructions with `python install.py --project . --target claude --skills tools` (or `--target codex`). This does not install analyzers, Python into the target, or any application dependencies.
+Tools follow the same principle as skills: no gap, no installation. For application security see [security](security.md). The core is language-agnostic; the router includes the resolver guidance on demand. Ask the agent: `Use LeanWeft to evaluate the missing checks and configure an approved tool.` No additional skill selection or manual command construction is required. The optional `eh-tools` skill is usable in Claude Code (`/eh-tools assess`), Codex (`$eh-tools assess`) or copy-only mode. For an unmanaged installation, add the resolver instructions with `python install.py --project . --target claude --skills tools` (or `--target codex`). This does not install analyzers, Python into the target, or any application dependencies.
 
 The [catalog](../runtime/skills/eh-tools/references/catalog.json) is a local, editable reference for common ecosystems, not a mandatory toolchain, trusted allowlist or exhaustive list. Review its [selection policy](../runtime/skills/eh-tools/references/review.md). Verify language dialect, exact version, source, license, runtime/platform compatibility and coverage before proposing anything. Some tools support only a subset of an ecosystem (e.g., .NET C#/VB rather than all F#, TypeScript only where configured, CSS rather than HTML, or unused imports rather than whole-program dead code). Do not equate a missing catalog entry with missing project capability.
 
-For managed installations, use the [maintenance guide](maintenance.md) and specify the full desired selection (for example, `--skills solve tools`).
+For an optional standalone command in managed installations, use the [maintenance guide](maintenance.md) and preserve the complete desired selection (for example, `--skills core tools`).
 
 ## Selection
 

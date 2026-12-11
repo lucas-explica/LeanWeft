@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Bundle skill and tool resolution as on-demand router references; preserve core/lean skill counts, optional standalone commands and exact historical adoption. Agents construct approved operations instead of requiring users to assemble commands; no automatic external installations.
+
 - AI-native developer onboarding: 5–10 minute brief, task-aware discovery, manual skill in the 12-skill default core and copy-only prompts; no new automatic entry or dependency.
 - Track requested managed profiles separately from resolved skills; preview profile evolution, preserve custom and legacy selections, and offer explicit migration with extras retained.
 - Support authorized reusable onboarding Markdown, chat-only quick mode and focused refresh; avoid plan mode, recursive discovery and harness receipt reads for developer onboarding.

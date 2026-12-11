@@ -26,6 +26,8 @@ O LeanWeft adapta o fluxo à tarefa e ao seu risco. Uma pequena correção não 
 
 A instalação padrão para Claude/Codex inclui 12 skills de engenharia, incluindo `eh-onboard` manual, com `eh-solve` como única entrada automática. Produto, arquitetura, implementação, testes, segurança e entrega são carregados conforme a necessidade. Use `--skills lean` para instalar apenas o roteador ou `--skills all` para todas as capacidades. Especialistas, scanners, hooks e ferramentas de aprendizado são opcionais. O lean inclui etapas ausentes do core como referências sob demanda; recursos nativos são opcionais e sujeitos aos mesmos critérios de evidência. Nenhum modelo, stack de aplicação ou serviço externo é imposto.
 
+Peça em linguagem natural para encontrar ou configurar capacidades de engenharia. O roteador inclui orientação de resolução de skills e ferramentas sob demanda, sem seleção adicional de skills. O agente verifica primeiro as skills e ferramentas existentes e conduz as etapas aprovadas quando o cliente permite; acesso externo, instalação e execução ainda exigem autorização. Nenhuma ferramenta externa é instalada por padrão.
+
 ## Onboarding de desenvolvedores
 
 Chegou a um projeto ou desafio técnico? Peça: `Use o LeanWeft para fazer meu onboarding em 5–10 minutos.` O core também oferece `/eh-onboard` (Claude) ou `$eh-onboard` (Codex). Receba o contexto mínimo para contribuir com IA, não um curso sobre todo o código. Instalações gerenciadas antigas podem precisar selecionar o core explicitamente; veja [onboarding](docs/onboarding.md).

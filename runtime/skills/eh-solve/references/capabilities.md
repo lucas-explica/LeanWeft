@@ -10,7 +10,7 @@ Trivial task: direct work and focused verification. For material tasks select re
 | Security-sensitive change or audit | security.md; security skill when installed; apply release criteria before delivery |
 | Latency or cost | perf; lifecycle.md production |
 | Growth/duplication/dead code | prune; native-capabilities.md for a material native candidate; tools/growth_report.py |
-| Missing skill or analyzer | skills or tools; Vercel for reviewed external skills |
+| Missing skill or analyzer / explicit capability request | capability-management.md; installed skills/tools stage or bundled stage-skills.md/stage-tools.md; resolve only the concrete gap |
 | Recurring friction / capacity overlap | learn/adapt; reliability.md; retire redundant extensions |
 | Large logs | tools/output.py; retain raw locally; reliability.md for recurring shell overhead |
 | Individual analyzer regressions | tools/regression.py; comparable provenance |

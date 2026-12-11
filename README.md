@@ -26,6 +26,8 @@ LeanWeft adapts the workflow to the task and its risk. A small fix should not re
 
 The default Claude/Codex installation includes 12 engineering skills, including manual `eh-onboard`, with `eh-solve` as the sole automatic entry point. Product, architecture, implementation, testing, security and delivery instructions are loaded as needed. Choose `--skills lean` for a router-only install or `--skills all` for all capabilities. Specialists, scanners, hooks and learning tools are optional. Lean bundles missing core stages as on-demand references; native features are optional and must meet the same evidence gates. No model, application stack or external service is imposed.
 
+Ask in natural language to find or configure engineering capabilities. The router includes skill and tool resolution guidance on demand; no extra skill selection is required. The agent checks existing skills and tools first and handles approved steps when supported; external access, installation and execution still require authorization. No external tool is installed by default.
+
 ## Developer onboarding
 
 New to a codebase or starting a technical challenge? Ask: `Use LeanWeft to onboard me in 5–10 minutes.` Core also provides `/eh-onboard` (Claude) or `$eh-onboard` (Codex). Get the minimum context to contribute with AI, not a full codebase course. Older managed installs may need to explicitly select core; see [onboarding](docs/onboarding.md).
