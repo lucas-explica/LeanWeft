@@ -2,7 +2,8 @@
 
 ## Unreleased
 
-- AI-native developer onboarding: read-only, 5–10 minute brief, task-aware discovery, optional manual skill and copy-only prompts; no new default skill or dependency.
+- AI-native developer onboarding: read-only, 5–10 minute brief, task-aware discovery, manual skill in the 12-skill default core and copy-only prompts; no new automatic entry or dependency.
+- Track requested managed profiles separately from resolved skills; preview profile evolution, preserve custom and legacy selections, and offer explicit migration with extras retained.
 
 ## 3.4.0
 

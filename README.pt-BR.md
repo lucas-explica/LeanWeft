@@ -24,11 +24,11 @@ O LeanWeft adapta o fluxo à tarefa e ao seu risco. Uma pequena correção não 
 - Valida o comportamento e os contratos afetados, não apenas o código gerado.
 - Aprende com resultados verificados quando a persistência é autorizada.
 
-A instalação nativa padrão inclui 11 skills de engenharia, com `eh-solve` como única entrada automática. Produto, arquitetura, implementação, testes, segurança e entrega são carregados conforme a necessidade. Use `--skills lean` para instalar apenas o roteador ou `--skills all` para todas as capacidades. Especialistas, scanners, hooks e ferramentas de aprendizado são opcionais. Nenhum modelo, stack de aplicação ou serviço externo é imposto.
+A instalação nativa padrão inclui 12 skills de engenharia, incluindo `eh-onboard` manual, com `eh-solve` como única entrada automática. Produto, arquitetura, implementação, testes, segurança e entrega são carregados conforme a necessidade. Use `--skills lean` para instalar apenas o roteador ou `--skills all` para todas as capacidades. Especialistas, scanners, hooks e ferramentas de aprendizado são opcionais. Nenhum modelo, stack de aplicação ou serviço externo é imposto.
 
 ## Onboarding de desenvolvedores
 
-Chegou a um projeto ou desafio técnico? Peça: `Use o LeanWeft para fazer meu onboarding em 5–10 minutos.` Receba o contexto mínimo para contribuir com IA, não um curso sobre todo o código. Veja [onboarding](docs/onboarding.md).
+Chegou a um projeto ou desafio técnico? Peça: `Use o LeanWeft para fazer meu onboarding em 5–10 minutos.` O core também oferece `/eh-onboard` (Claude) ou `$eh-onboard` (Codex). Receba o contexto mínimo para contribuir com IA, não um curso sobre todo o código. Instalações gerenciadas antigas podem precisar selecionar o core explicitamente; veja [onboarding](docs/onboarding.md).
 
 ## Instalação nativa (opcional)
 

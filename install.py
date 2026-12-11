@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Optional offline, non-overwriting installer for LeanWeft."""
 import argparse
+import ast
 import hashlib
 import json
 import os
@@ -15,7 +16,7 @@ ROOT = Path(__file__).resolve().parent
 PROFILE = Path('.leanweft/PROJECT.md')
 HEADINGS = ('## Stack and boundaries', '## Conventions and contracts', '## Checks', '## Risks and unknowns', '## Learning policy')
 LEAN = ('solve',)
-CORE = ('solve', 'discover', 'architect', 'plan', 'init', 'implement', 'test', 'review', 'security', 'deliver', 'learn')
+CORE = ('solve', 'discover', 'architect', 'plan', 'init', 'implement', 'test', 'review', 'security', 'deliver', 'learn', 'onboard')
 LEGACY_LEAN = ('orchestrate', 'solve', 'discover', 'architect', 'init', 'learn')
 EXPLICIT = b'policy:\n  allow_implicit_invocation: false\n'
 
@@ -127,6 +128,25 @@ def finalize(root, target, dry):
     print('Runtime and project profile preserved.')
 
 
+def core_for_source(source):
+    # Adoption must render the historical profile, never execute the old installer.
+    if source.resolve() == ROOT.resolve():
+        return CORE
+    try:
+        tree = ast.parse((source/'install.py').read_text(encoding='utf-8'))
+        assignments = [node.value for node in tree.body if isinstance(node, ast.Assign)
+                       and any(isinstance(t, ast.Name) and t.id == 'CORE' for t in node.targets)]
+        if len(assignments) != 1:
+            raise ValueError('Missing or ambiguous CORE')
+        names = ast.literal_eval(assignments[0])
+        if not isinstance(names, (tuple, list)) or not names or not all(
+                isinstance(n, str) and re.fullmatch(r'[a-z0-9-]+', n) for n in names):
+            raise ValueError('Invalid historical CORE')
+        return tuple(names)
+    except (OSError, SyntaxError, TypeError, ValueError) as exc:
+        raise ValueError('Cannot resolve historical core; select exact prior skills') from exc
+
+
 def runtime_entries(target, requested, agents=False, source=ROOT):
     skills, receipt = layout(target)
     runtime = source/'runtime'
@@ -136,7 +156,7 @@ def runtime_entries(target, requested, agents=False, source=ROOT):
     if 'core' in requested:
         if 'lean' in requested or 'all' in requested: raise ValueError('Choose one profile')
         if not (runtime/'skills/eh-security/SKILL.md').is_file(): raise ValueError('Source predates core; select exact prior skills')
-        names = sorted(set(CORE) | (set(requested)-{'core'}))
+        names = sorted(set(core_for_source(source)) | (set(requested)-{'core'}))
     else:
         names = sorted(known) if requested==['all'] else sorted(LEGACY_LEAN if legacy else LEAN) if requested==['lean'] else sorted(set(requested))
     if any(n not in known for n in names): raise ValueError('Known skills: '+', '.join(sorted(known)))

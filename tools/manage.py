@@ -14,7 +14,7 @@ import sys
 import tempfile
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from install import ROOT, atomic_new, digest, runtime_entries, safe
+from install import CORE, ROOT, atomic_new, digest, runtime_entries, safe
 
 MAX_FILE = 2 * 1024 * 1024
 SHA = re.compile(r'[0-9a-f]{64}')
@@ -72,6 +72,13 @@ def journal_path(target): return f'.leanweft/transaction-{target}.json'
 def validate_manifest(m,target):
     require(isinstance(m,dict) and m.get('schema')==1 and m.get('target')==target and isinstance(m.get('version'),str), 'Invalid manifest')
     require(isinstance(m.get('skills'),list) and all(isinstance(x,str) and re.fullmatch('[a-z0-9-]+',x) for x in m['skills']) and type(m.get('agents')) is bool, 'Invalid selection')
+    if 'selection' in m:
+        selected = m['selection']
+        require(isinstance(selected,list) and bool(selected) and all(isinstance(x,str) and re.fullmatch('[a-z0-9-]+',x) for x in selected) and len(selected)==len(set(selected)), 'Invalid profile selection')
+        profiles = set(selected) & {'core','lean','all'}
+        require(len(profiles)<=1 and (not profiles or profiles=={'core'} or len(selected)==1), 'Invalid profile selection')
+        explicit = set(selected)-profiles
+        require(explicit <= set(m['skills']) and (bool(profiles) or explicit==set(m['skills'])), 'Selection does not match managed skills')
     require(isinstance(m.get('files'),dict) and all(managed_path(k,target) and isinstance(v,str) and SHA.fullmatch(v) for k,v in m['files'].items()), 'Invalid ownership paths or hashes')
     if 'source' in m:
         src=m['source']
@@ -178,12 +185,27 @@ def source_info(source):
     return result
 
 
+def selection_info(m, previous=None):
+    if m is None:
+        return {}
+    info = {'selection':m.get('selection'), 'skills':m['skills']}
+    if 'selection' not in m:
+        # Older receipts record only the resolved set; never guess the user's intent.
+        info['suggested_core_selection'] = ['core', *sorted(set(m['skills'])-set(CORE))]
+        info['missing_core_skills'] = sorted(set(CORE)-set(m['skills']))
+    if previous is not None:
+        info['added_skills'] = sorted(set(m['skills'])-set(previous['skills']))
+        info['removed_skills'] = sorted(set(previous['skills'])-set(m['skills']))
+    return info
+
+
 def bundle(target,selection,agents,source=ROOT):
+    selection = sorted(set(selection))
     entries={k.as_posix():v for k,v in runtime_entries(target,selection,agents,source).items()}
     require(all(managed_path(k,target) for k in entries),'Unexpected source layout')
     actual=sorted({Path(k).parts[2][3:] for k in entries if '/skills/' in k and k.endswith('/SKILL.md')})
-    manifest={'schema':1,'target':target,'version':(source/'VERSION').read_text().strip(), 'skills':actual,'agents':agents,'source':source_info(source),'files':{k:digest(v) for k,v in entries.items()}}
-    return manifest,entries
+    manifest={'schema':1,'target':target,'version':(source/'VERSION').read_text().strip(), 'skills':actual,'selection':selection,'agents':agents,'source':source_info(source),'files':{k:digest(v) for k,v in entries.items()}}
+    return validate_manifest(manifest,target),entries
 
 
 def operate(root,target,operation,selection=None,agents=None,previous=None,apply=False,protect_local_flag=False):
@@ -197,6 +219,7 @@ def operate(root,target,operation,selection=None,agents=None,previous=None,apply
     if operation in ('status','doctor'):
         states={k:('ok' if fingerprint(v)==m['files'][k] else 'missing' if v is None else 'modified') for k,v in current_state(root,m).items()} if m else {}
         result={'managed':m is not None,'version':m['version'] if m else None,'files':states,'rollback_available':bool(m and m.get('previous'))}
+        result.update(selection_info(m))
         if m and 'source' in m: result['source']=m['source']
         if operation=='doctor':
             result['client_on_path']=bool(shutil.which('claude' if target=='claude' else 'codex'))
@@ -217,6 +240,8 @@ def operate(root,target,operation,selection=None,agents=None,previous=None,apply
         new,entries=bundle(target,selection or (['core'] if operation=='install' else ['lean']),bool(agents),source)
         before={k:read(root,k) for k in entries}
         if operation=='adopt':
+            # Adoption proves ownership, not a preference for future profile expansion.
+            new.pop('selection')
             require(all(before[k]==v for k,v in entries.items()),'Adoption requires exact prior-release files; no modified or missing files accepted')
         else:
             require(all(v is None for v in before.values()),'Existing files are not owned; use explicit exact adoption or manual review')
@@ -225,10 +250,16 @@ def operate(root,target,operation,selection=None,agents=None,previous=None,apply
         require(m is not None,'No managed installation')
         before=verify_owned(root,m)
         if operation in ('upgrade','diff'):
-            new,entries=bundle(target,selection or m['skills'],m['agents'] if agents is None else agents)
+            requested = selection or m.get('selection',m['skills'])
+            new,entries=bundle(target,requested,m['agents'] if agents is None else agents)
+            if selection is None and 'selection' not in m:
+                new.pop('selection')  # keep legacy receipts exact until an explicit choice
             # Retain one previous state only; no recursive history or arbitrary file backups.
             new['previous']={'manifest':{k:v for k,v in m.items() if k!='previous'},'contents':{k:encode(v) for k,v in before.items()}}
-            if new['files']==m['files'] and new['version']==m['version'] and new['skills']==m['skills'] and new['agents']==m['agents'] and new.get('source')==m.get('source'): return {'operation':operation,'applied':False,'changes':{}}
+            if all(new.get(k)==m.get(k) for k in ('files','version','skills','selection','agents','source')):
+                result = {'operation':operation,'applied':False,'changes':{}, **selection_info(new,m)}
+                if operation=='diff': result['diffs']={}
+                return result
             after={k:entries.get(k) for k in before.keys()|entries.keys()}
         elif operation=='rollback':
             prev=m.get('previous'); require(isinstance(prev,dict),'No rollback available')
@@ -245,12 +276,13 @@ def operate(root,target,operation,selection=None,agents=None,previous=None,apply
     # Stable order, manifest last; preserve unrelated config and memory.
     before=dict(sorted(before.items())); after=dict(sorted(after.items()))
     before[mp]=read(root,mp); after[mp]=serialize(new) if new is not None else None
+    info = selection_info(new,m)
     if operation=='diff':
         require(not apply,'diff is read-only')
-        return {'operation':'diff','applied':False,'changes':transaction(root,target,before,after,False),
+        return {'operation':'diff','applied':False,'changes':transaction(root,target,before,after,False), **info,
                 'diffs':{k:list(difflib.unified_diff((before[k] or b'').decode('utf-8').splitlines(),(after[k] or b'').decode('utf-8').splitlines(),fromfile=k+' (installed)',tofile=k+' (candidate)',lineterm='')) for k in before if k!=mp and before[k]!=after[k]}}
     plan=transaction(root,target,before,after,apply)
-    return {'operation':operation,'applied':apply,'changes':plan}
+    return {'operation':operation,'applied':apply,'changes':plan, **info}
 
 
 def protect_memory(root,apply):

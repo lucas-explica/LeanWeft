@@ -7,7 +7,7 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 LEAN = {'solve'}
-CORE = {'solve','discover','architect','plan','init','implement','test','review','security','deliver','learn'}
+CORE = {'solve','discover','architect','plan','init','implement','test','review','security','deliver','learn','onboard'}
 
 class EfficiencyTests(unittest.TestCase):
     def test_static_budget(self):

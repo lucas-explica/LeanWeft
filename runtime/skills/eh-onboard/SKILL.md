@@ -1,6 +1,6 @@
 ---
 name: eh-onboard
-description: Brief developers on an unfamiliar codebase in 5–10 minutes for safe AI-assisted contribution
+description: AI-native developer onboarding
 disable-model-invocation: true
 ---
 

@@ -6,7 +6,7 @@ from install import CORE, EXPLICIT, ROOT, runtime_entries
 
 
 class OnboardingTests(unittest.TestCase):
-    def test_router_profiles_bundle_one_reference_without_new_default_skill(self):
+    def test_router_profiles_bundle_one_reference_and_manual_skill_in_core(self):
         reference = (ROOT / 'runtime/skills/eh-solve/references/onboarding.md').read_bytes()
         for target, base in [('claude', '.claude'), ('codex', '.agents')]:
             skills = Path(base) / 'skills'
@@ -16,10 +16,16 @@ class OnboardingTests(unittest.TestCase):
                     self.assertEqual(entries[skills / 'eh-solve/references/onboarding.md'], reference)
                     self.assertNotIn(skills / 'eh-onboard/references/onboarding.md', entries)
                     self.assertEqual(skills / 'eh-onboard/SKILL.md' in entries,
-                                     selection in (['all'], ['core', 'onboard']))
+                                     selection != ['lean'])
+                    if selection != ['lean']:
+                        onboard = skills / 'eh-onboard/SKILL.md'
+                        if target == 'claude':
+                            self.assertIn(b'disable-model-invocation: true', entries[onboard])
+                        else:
+                            self.assertEqual(entries[onboard.parent/'agents/openai.yaml'], EXPLICIT)
                     self.assertIn(b'references/onboarding.md', entries[skills / 'eh-solve/SKILL.md'])
                     self.assertFalse(any(p.suffix in ('.py', '.sh', '.exe') for p in entries))
-            self.assertNotIn('onboard', CORE)
+            self.assertIn('onboard', CORE)
 
     def test_explicit_manual_skill_has_reference_and_native_policy(self):
         reference = (ROOT / 'runtime/skills/eh-solve/references/onboarding.md').read_bytes()

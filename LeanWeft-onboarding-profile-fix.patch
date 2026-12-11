@@ -1,0 +1,421 @@
+diff --git a/install.py b/install.py
+--- a/install.py
++++ b/install.py
+@@ -2,4 +2,5 @@
+ """Optional offline, non-overwriting installer for LeanWeft."""
+ import argparse
++import ast
+ import hashlib
+ import json
+@@ -16,5 +17,5 @@
+ HEADINGS = ('## Stack and boundaries', '## Conventions and contracts', '## Checks', '## Risks and unknowns', '## Learning policy')
+ LEAN = ('solve',)
+-CORE = ('solve', 'discover', 'architect', 'plan', 'init', 'implement', 'test', 'review', 'security', 'deliver', 'learn')
++CORE = ('solve', 'discover', 'architect', 'plan', 'init', 'implement', 'test', 'review', 'security', 'deliver', 'learn', 'onboard')
+ LEGACY_LEAN = ('orchestrate', 'solve', 'discover', 'architect', 'init', 'learn')
+ EXPLICIT = b'policy:\n  allow_implicit_invocation: false\n'
+@@ -129,4 +130,23 @@
+ 
++def core_for_source(source):
++    # Adoption must render the historical profile, never execute the old installer.
++    if source.resolve() == ROOT.resolve():
++        return CORE
++    try:
++        tree = ast.parse((source/'install.py').read_text(encoding='utf-8'))
++        assignments = [node.value for node in tree.body if isinstance(node, ast.Assign)
++                       and any(isinstance(t, ast.Name) and t.id == 'CORE' for t in node.targets)]
++        if len(assignments) != 1:
++            raise ValueError('Missing or ambiguous CORE')
++        names = ast.literal_eval(assignments[0])
++        if not isinstance(names, (tuple, list)) or not names or not all(
++                isinstance(n, str) and re.fullmatch(r'[a-z0-9-]+', n) for n in names):
++            raise ValueError('Invalid historical CORE')
++        return tuple(names)
++    except (OSError, SyntaxError, TypeError, ValueError) as exc:
++        raise ValueError('Cannot resolve historical core; select exact prior skills') from exc
++
++
+ def runtime_entries(target, requested, agents=False, source=ROOT):
+     skills, receipt = layout(target)
+     runtime = source/'runtime'
+@@ -136,6 +156,6 @@
+     if 'core' in requested:
+         if 'lean' in requested or 'all' in requested: raise ValueError('Choose one profile')
+         if not (runtime/'skills/eh-security/SKILL.md').is_file(): raise ValueError('Source predates core; select exact prior skills')
+-        names = sorted(set(CORE) | (set(requested)-{'core'}))
++        names = sorted(set(core_for_source(source)) | (set(requested)-{'core'}))
+     else:
+         names = sorted(known) if requested==['all'] else sorted(LEGACY_LEAN if legacy else LEAN) if requested==['lean'] else sorted(set(requested))
+diff --git a/tools/manage.py b/tools/manage.py
+--- a/tools/manage.py
++++ b/tools/manage.py
+@@ -16,3 +16,3 @@
+ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+-from install import ROOT, atomic_new, digest, runtime_entries, safe
++from install import CORE, ROOT, atomic_new, digest, runtime_entries, safe
+ 
+@@ -73,4 +73,11 @@
+     require(isinstance(m,dict) and m.get('schema')==1 and m.get('target')==target and isinstance(m.get('version'),str), 'Invalid manifest')
+     require(isinstance(m.get('skills'),list) and all(isinstance(x,str) and re.fullmatch('[a-z0-9-]+',x) for x in m['skills']) and type(m.get('agents')) is bool, 'Invalid selection')
++    if 'selection' in m:
++        selected = m['selection']
++        require(isinstance(selected,list) and bool(selected) and all(isinstance(x,str) and re.fullmatch('[a-z0-9-]+',x) for x in selected) and len(selected)==len(set(selected)), 'Invalid profile selection')
++        profiles = set(selected) & {'core','lean','all'}
++        require(len(profiles)<=1 and (not profiles or profiles=={'core'} or len(selected)==1), 'Invalid profile selection')
++        explicit = set(selected)-profiles
++        require(explicit <= set(m['skills']) and (bool(profiles) or explicit==set(m['skills'])), 'Selection does not match managed skills')
+     require(isinstance(m.get('files'),dict) and all(managed_path(k,target) and isinstance(v,str) and SHA.fullmatch(v) for k,v in m['files'].items()), 'Invalid ownership paths or hashes')
+     if 'source' in m:
+@@ -180,8 +187,23 @@
+ 
++def selection_info(m, previous=None):
++    if m is None:
++        return {}
++    info = {'selection':m.get('selection'), 'skills':m['skills']}
++    if 'selection' not in m:
++        # Older receipts record only the resolved set; never guess the user's intent.
++        info['suggested_core_selection'] = ['core', *sorted(set(m['skills'])-set(CORE))]
++        info['missing_core_skills'] = sorted(set(CORE)-set(m['skills']))
++    if previous is not None:
++        info['added_skills'] = sorted(set(m['skills'])-set(previous['skills']))
++        info['removed_skills'] = sorted(set(previous['skills'])-set(m['skills']))
++    return info
++
++
+ def bundle(target,selection,agents,source=ROOT):
++    selection = sorted(set(selection))
+     entries={k.as_posix():v for k,v in runtime_entries(target,selection,agents,source).items()}
+     require(all(managed_path(k,target) for k in entries),'Unexpected source layout')
+     actual=sorted({Path(k).parts[2][3:] for k in entries if '/skills/' in k and k.endswith('/SKILL.md')})
+-    manifest={'schema':1,'target':target,'version':(source/'VERSION').read_text().strip(), 'skills':actual,'agents':agents,'source':source_info(source),'files':{k:digest(v) for k,v in entries.items()}}
+-    return manifest,entries
++    manifest={'schema':1,'target':target,'version':(source/'VERSION').read_text().strip(), 'skills':actual,'selection':selection,'agents':agents,'source':source_info(source),'files':{k:digest(v) for k,v in entries.items()}}
++    return validate_manifest(manifest,target),entries
+ 
+@@ -198,4 +220,5 @@
+         states={k:('ok' if fingerprint(v)==m['files'][k] else 'missing' if v is None else 'modified') for k,v in current_state(root,m).items()} if m else {}
+         result={'managed':m is not None,'version':m['version'] if m else None,'files':states,'rollback_available':bool(m and m.get('previous'))}
++        result.update(selection_info(m))
+         if m and 'source' in m: result['source']=m['source']
+         if operation=='doctor':
+@@ -216,6 +239,8 @@
+         require(source is not None and source.is_dir(),'Trusted previous toolkit required for adoption')
+         new,entries=bundle(target,selection or (['core'] if operation=='install' else ['lean']),bool(agents),source)
+         before={k:read(root,k) for k in entries}
+         if operation=='adopt':
++            # Adoption proves ownership, not a preference for future profile expansion.
++            new.pop('selection')
+             require(all(before[k]==v for k,v in entries.items()),'Adoption requires exact prior-release files; no modified or missing files accepted')
+         else:
+@@ -226,8 +251,14 @@
+         before=verify_owned(root,m)
+         if operation in ('upgrade','diff'):
+-            new,entries=bundle(target,selection or m['skills'],m['agents'] if agents is None else agents)
++            requested = selection or m.get('selection',m['skills'])
++            new,entries=bundle(target,requested,m['agents'] if agents is None else agents)
++            if selection is None and 'selection' not in m:
++                new.pop('selection')  # keep legacy receipts exact until an explicit choice
+             # Retain one previous state only; no recursive history or arbitrary file backups.
+             new['previous']={'manifest':{k:v for k,v in m.items() if k!='previous'},'contents':{k:encode(v) for k,v in before.items()}}
+-            if new['files']==m['files'] and new['version']==m['version'] and new['skills']==m['skills'] and new['agents']==m['agents'] and new.get('source')==m.get('source'): return {'operation':operation,'applied':False,'changes':{}}
++            if all(new.get(k)==m.get(k) for k in ('files','version','skills','selection','agents','source')):
++                result = {'operation':operation,'applied':False,'changes':{}, **selection_info(new,m)}
++                if operation=='diff': result['diffs']={}
++                return result
+             after={k:entries.get(k) for k in before.keys()|entries.keys()}
+         elif operation=='rollback':
+@@ -247,8 +278,9 @@
+     before[mp]=read(root,mp); after[mp]=serialize(new) if new is not None else None
++    info = selection_info(new,m)
+     if operation=='diff':
+         require(not apply,'diff is read-only')
+-        return {'operation':'diff','applied':False,'changes':transaction(root,target,before,after,False),
++        return {'operation':'diff','applied':False,'changes':transaction(root,target,before,after,False), **info,
+                 'diffs':{k:list(difflib.unified_diff((before[k] or b'').decode('utf-8').splitlines(),(after[k] or b'').decode('utf-8').splitlines(),fromfile=k+' (installed)',tofile=k+' (candidate)',lineterm='')) for k in before if k!=mp and before[k]!=after[k]}}
+     plan=transaction(root,target,before,after,apply)
+-    return {'operation':operation,'applied':apply,'changes':plan}
++    return {'operation':operation,'applied':apply,'changes':plan, **info}
+ 
+diff --git a/runtime/skills/eh-onboard/SKILL.md b/runtime/skills/eh-onboard/SKILL.md
+--- a/runtime/skills/eh-onboard/SKILL.md
++++ b/runtime/skills/eh-onboard/SKILL.md
+@@ -1,5 +1,5 @@
+ ---
+ name: eh-onboard
+-description: Brief developers on an unfamiliar codebase in 5–10 minutes for safe AI-assisted contribution
++description: AI-native developer onboarding
+ disable-model-invocation: true
+ ---
+diff --git a/runtime/skills/eh-solve/references/capabilities.md b/runtime/skills/eh-solve/references/capabilities.md
+--- a/runtime/skills/eh-solve/references/capabilities.md
++++ b/runtime/skills/eh-solve/references/capabilities.md
+@@ -17,3 +17,3 @@
+ | Large unfamiliar code | navigation.md; native symbols first |
+-| Developer onboarding / technical challenge orientation | onboarding.md; read-only brief; optional onboard skill, no implementation |
++| Developer onboarding / technical challenge orientation | onboarding.md; read-only brief; manual onboard skill, no implementation |
+ | Material UI/mobile/architecture decision | craft.md; existing design/architecture first |
+diff --git a/tests/test_efficiency.py b/tests/test_efficiency.py
+--- a/tests/test_efficiency.py
++++ b/tests/test_efficiency.py
+@@ -8,4 +8,4 @@
+ ROOT = Path(__file__).resolve().parents[1]
+ LEAN = {'solve'}
+-CORE = {'solve','discover','architect','plan','init','implement','test','review','security','deliver','learn'}
++CORE = {'solve','discover','architect','plan','init','implement','test','review','security','deliver','learn','onboard'}
+ 
+diff --git a/tests/test_engineering_core.py b/tests/test_engineering_core.py
+--- a/tests/test_engineering_core.py
++++ b/tests/test_engineering_core.py
+@@ -15,3 +15,3 @@
+         for target, base in [('claude','.claude'),('codex','.agents')]:
+-            for selection,count in [(['lean'],1),(['core'],11),(['all'],22),(['core','tools'],12)]:
++            for selection,count in [(['lean'],1),(['core'],12),(['all'],22),(['core','tools'],13)]:
+                 with self.subTest(target=target,selection=selection):
+diff --git a/tests/test_onboarding.py b/tests/test_onboarding.py
+--- a/tests/test_onboarding.py
++++ b/tests/test_onboarding.py
+@@ -8,3 +8,3 @@
+ class OnboardingTests(unittest.TestCase):
+-    def test_router_profiles_bundle_one_reference_without_new_default_skill(self):
++    def test_router_profiles_bundle_one_reference_and_manual_skill_in_core(self):
+         reference = (ROOT / 'runtime/skills/eh-solve/references/onboarding.md').read_bytes()
+@@ -17,7 +17,13 @@
+                     self.assertNotIn(skills / 'eh-onboard/references/onboarding.md', entries)
+                     self.assertEqual(skills / 'eh-onboard/SKILL.md' in entries,
+-                                     selection in (['all'], ['core', 'onboard']))
++                                     selection != ['lean'])
++                    if selection != ['lean']:
++                        onboard = skills / 'eh-onboard/SKILL.md'
++                        if target == 'claude':
++                            self.assertIn(b'disable-model-invocation: true', entries[onboard])
++                        else:
++                            self.assertEqual(entries[onboard.parent/'agents/openai.yaml'], EXPLICIT)
+                     self.assertIn(b'references/onboarding.md', entries[skills / 'eh-solve/SKILL.md'])
+                     self.assertFalse(any(p.suffix in ('.py', '.sh', '.exe') for p in entries))
+-            self.assertNotIn('onboard', CORE)
++            self.assertIn('onboard', CORE)
+ 
+diff --git a/README.md b/README.md
+--- a/README.md
++++ b/README.md
+@@ -26,3 +26,3 @@
+ 
+-The default native installation includes 11 engineering skills, with `eh-solve` as the sole automatic entry point. Product, architecture, implementation, testing, security and delivery instructions are loaded as needed. Choose `--skills lean` for a router-only install or `--skills all` for all capabilities. Specialists, scanners, hooks and learning tools are optional. No model, application stack or external service is imposed.
++The default native installation includes 12 engineering skills, including manual `eh-onboard`, with `eh-solve` as the sole automatic entry point. Product, architecture, implementation, testing, security and delivery instructions are loaded as needed. Choose `--skills lean` for a router-only install or `--skills all` for all capabilities. Specialists, scanners, hooks and learning tools are optional. No model, application stack or external service is imposed.
+ 
+@@ -30,3 +30,3 @@
+ 
+-New to a codebase or starting a technical challenge? Ask: `Use LeanWeft to onboard me in 5–10 minutes.` Get the minimum context to contribute with AI, not a full codebase course. See [onboarding](docs/onboarding.md).
++New to a codebase or starting a technical challenge? Ask: `Use LeanWeft to onboard me in 5–10 minutes.` Core also provides `/eh-onboard` (Claude) or `$eh-onboard` (Codex). Get the minimum context to contribute with AI, not a full codebase course. Older managed installs may need to explicitly select core; see [onboarding](docs/onboarding.md).
+ 
+diff --git a/README.pt-BR.md b/README.pt-BR.md
+--- a/README.pt-BR.md
++++ b/README.pt-BR.md
+@@ -26,3 +26,3 @@
+ 
+-A instalação nativa padrão inclui 11 skills de engenharia, com `eh-solve` como única entrada automática. Produto, arquitetura, implementação, testes, segurança e entrega são carregados conforme a necessidade. Use `--skills lean` para instalar apenas o roteador ou `--skills all` para todas as capacidades. Especialistas, scanners, hooks e ferramentas de aprendizado são opcionais. Nenhum modelo, stack de aplicação ou serviço externo é imposto.
++A instalação nativa padrão inclui 12 skills de engenharia, incluindo `eh-onboard` manual, com `eh-solve` como única entrada automática. Produto, arquitetura, implementação, testes, segurança e entrega são carregados conforme a necessidade. Use `--skills lean` para instalar apenas o roteador ou `--skills all` para todas as capacidades. Especialistas, scanners, hooks e ferramentas de aprendizado são opcionais. Nenhum modelo, stack de aplicação ou serviço externo é imposto.
+ 
+@@ -30,3 +30,3 @@
+ 
+-Chegou a um projeto ou desafio técnico? Peça: `Use o LeanWeft para fazer meu onboarding em 5–10 minutos.` Receba o contexto mínimo para contribuir com IA, não um curso sobre todo o código. Veja [onboarding](docs/onboarding.md).
++Chegou a um projeto ou desafio técnico? Peça: `Use o LeanWeft para fazer meu onboarding em 5–10 minutos.` O core também oferece `/eh-onboard` (Claude) ou `$eh-onboard` (Codex). Receba o contexto mínimo para contribuir com IA, não um curso sobre todo o código. Instalações gerenciadas antigas podem precisar selecionar o core explicitamente; veja [onboarding](docs/onboarding.md).
+ 
+diff --git a/README.es.md b/README.es.md
+--- a/README.es.md
++++ b/README.es.md
+@@ -26,3 +26,3 @@
+ 
+-La instalación nativa predeterminada incluye 11 skills de ingeniería, con `eh-solve` como única entrada automática. Producto, arquitectura, implementación, pruebas, seguridad y entrega se cargan según la necesidad. Usa `--skills lean` para instalar solo el enrutador o `--skills all` para todas las capacidades. Especialistas, escáneres, hooks y herramientas de aprendizaje son opcionales. No impone ningún modelo, stack de aplicación ni servicio externo.
++La instalación nativa predeterminada incluye 12 skills de ingeniería, incluida `eh-onboard` manual, con `eh-solve` como única entrada automática. Producto, arquitectura, implementación, pruebas, seguridad y entrega se cargan según la necesidad. Usa `--skills lean` para instalar solo el enrutador o `--skills all` para todas las capacidades. Especialistas, escáneres, hooks y herramientas de aprendizaje son opcionales. No impone ningún modelo, stack de aplicación ni servicio externo.
+ 
+@@ -30,3 +30,3 @@
+ 
+-¿Llegas a un proyecto o reto técnico? Pide: `Usa LeanWeft para hacer mi onboarding en 5–10 minutos.` Obtén el contexto mínimo para contribuir con IA, no un curso sobre todo el código. Consulta [onboarding](docs/onboarding.md).
++¿Llegas a un proyecto o reto técnico? Pide: `Usa LeanWeft para hacer mi onboarding en 5–10 minutos.` El core también ofrece `/eh-onboard` (Claude) o `$eh-onboard` (Codex). Obtén el contexto mínimo para contribuir con IA, no un curso sobre todo el código. Las instalaciones gestionadas antiguas pueden necesitar seleccionar core explícitamente; consulta [onboarding](docs/onboarding.md).
+ 
+diff --git a/adapters/README.md b/adapters/README.md
+--- a/adapters/README.md
++++ b/adapters/README.md
+@@ -4,3 +4,3 @@
+ 
+-For the default engineering core, select `eh-solve`, `eh-discover`, `eh-architect`, `eh-plan`, `eh-init`, `eh-implement`, `eh-test`, `eh-review`, `eh-security`, `eh-deliver` and `eh-learn`. For the lean profile select only `eh-solve`. Other skills and agents are opt-in. Do not automatically load the full toolkit documentation.
++For the default engineering core, select `eh-solve`, `eh-discover`, `eh-architect`, `eh-plan`, `eh-init`, `eh-implement`, `eh-test`, `eh-review`, `eh-security`, `eh-deliver`, `eh-learn` and `eh-onboard`. For the lean profile select only `eh-solve`. Other skills and agents are opt-in. Do not automatically load the full toolkit documentation.
+ 
+@@ -14,3 +14,3 @@
+ 
+-For optional `eh-onboard` without `eh-solve`, copy `runtime/skills/eh-solve/references/onboarding.md` into `eh-onboard/references/` on either platform. With the router installed, reuse its single copy.
++For standalone `eh-onboard` without `eh-solve`, copy `runtime/skills/eh-solve/references/onboarding.md` into `eh-onboard/references/` on either platform. With the router installed, reuse its single copy.
+ 
+diff --git a/docs/efficiency.md b/docs/efficiency.md
+--- a/docs/efficiency.md
++++ b/docs/efficiency.md
+@@ -21,3 +21,3 @@
+ ## Release guard
+-The core installs 11 skills with only the router eligible for automatic invocation. Manual skill bodies are read for applicable stages; actual metadata visibility depends on the client. The lean and full profiles remain available. Offline static limits protect the always-loaded runtime and default skill descriptions from growth. They measure UTF-8 bytes, not tokens. Use paired real-agent benchmarks to verify actual usage, quality and safety before claiming savings or promoting optional extensions. See [benchmark protocol](../benchmarks/README.md).
++The core installs 12 skills, including manual onboarding, with only the router eligible for automatic invocation. Manual skill bodies are read for applicable stages; actual metadata visibility depends on the client. The lean and full profiles remain available. Offline static limits protect the always-loaded runtime and default skill descriptions from growth. They measure UTF-8 bytes, not tokens. Use paired real-agent benchmarks to verify actual usage, quality and safety before claiming savings or promoting optional extensions. See [benchmark protocol](../benchmarks/README.md).
+ 
+diff --git a/docs/workflows.md b/docs/workflows.md
+--- a/docs/workflows.md
++++ b/docs/workflows.md
+@@ -2,3 +2,3 @@
+ 
+-`eh-solve` is the default entry point. Describe the task in normal language or invoke `/eh-solve` in Claude Code and `$eh-solve` in Codex. The engineering core also installs discover, architect, plan, init, implement, test, review, security, deliver and learn as manual skills. The router reads only applicable stages as guidance for the authorized task; a tests-only or read-only request keeps its narrower scope. Trivial tasks remain direct. See [application security](security.md) for risk-based controls. Product discovery, architecture and bootstrap share the bundled [procedure](../runtime/skills/eh-solve/references/greenfield.md); no optional installation is needed. For other gaps use an appropriate local reference or [standalone prompt](prompts.md).
++`eh-solve` is the default entry point. Describe the task in normal language or invoke `/eh-solve` in Claude Code and `$eh-solve` in Codex. The engineering core also installs discover, architect, plan, init, implement, test, review, security, deliver, learn and onboard as manual skills. The router reads only applicable stages as guidance for the authorized task; a tests-only or read-only request keeps its narrower scope. Trivial tasks remain direct. See [application security](security.md) for risk-based controls. Product discovery, architecture and bootstrap share the bundled [procedure](../runtime/skills/eh-solve/references/greenfield.md); no optional installation is needed. For other gaps use an appropriate local reference or [standalone prompt](prompts.md).
+ 
+diff --git a/docs/onboarding.md b/docs/onboarding.md
+--- a/docs/onboarding.md
++++ b/docs/onboarding.md
+@@ -20,3 +20,3 @@
+ 
+-The optional manual skill is available as `/eh-onboard` or `$eh-onboard` when installed. Select `--skills onboard` for a standalone native installation or `--skills core onboard` for core plus the manual entry. For an existing managed installation use the [maintenance workflow](maintenance.md), preview the desired complete selection and review changes before applying. The default core remains 11 skills; `eh-solve` remains the sole automatic entry point. No dependencies, hooks, indexers or extra agents are required.
++The default core includes the manual skill `/eh-onboard` or `$eh-onboard`. Select `--skills onboard` for a standalone native installation. Lean keeps the router-only entry. For older managed installations with no recorded profile preference, `doctor` and `upgrade` report a `suggested_core_selection` that preserves existing extras. Preview `upgrade --skills core` (include any desired extra managed skills) or explicitly add `onboard` to your existing exact selection, then approve and apply using the [maintenance workflow](maintenance.md). A recorded core profile follows future core changes through the normal upgrade preview. The core includes 12 skills; `eh-solve` remains the sole automatic entry point. No dependencies, hooks, indexers or extra agents are required.
+ 
+diff --git a/docs/maintenance.md b/docs/maintenance.md
+--- a/docs/maintenance.md
++++ b/docs/maintenance.md
+@@ -16,3 +16,5 @@
+ 
+-Use `--target codex` for Codex. `--skills core` (default for new installs), `--skills lean` (router only), `--skills all`, or an explicit list selects a complete managed set; during upgrade, omitted selection preserves the installed set. `--agents` or `--no-agents` changes optional specialists; omitted during upgrade preserves them. To add one optional capability while retaining the default set, use `upgrade --skills core prune` (preview, then `--apply`). Do not mix unmanaged installs of additional paths with managed ownership without review. `diff` is intentionally verbose and read-only: use path-only `upgrade` preview for routine work.
++Use `--target codex` for Codex. `--skills core` (default for new installs, including manual onboard), `--skills lean` (router only), `--skills all`, or an explicit list selects a complete managed set. Core can include explicit extras, for example `--skills core prune`. During upgrade, omitted selection follows the recorded profile and extras, or preserves an explicitly selected exact list. Profile changes are visible as `added_skills`, `removed_skills` and file changes in the preview; nothing is written without `--apply`. `--agents` or `--no-agents` changes optional specialists; omitted during upgrade preserves them. Do not mix unmanaged installs of additional paths with managed ownership without review. `diff` is intentionally verbose and read-only: use path-only `upgrade` preview for routine work.
++
++Legacy receipts and exact adoption do not prove whether the old list was a profile or a custom selection. They remain pinned to their installed set until the user explicitly chooses a profile or exact list. `doctor`, `status` and upgrade previews report `selection: null`, `missing_core_skills` and `suggested_core_selection` (core plus any existing extras). To opt in to future core changes, preview `upgrade --skills core` with any reported extras, then apply only after review. To add just onboarding to a custom selection, specify the complete current list plus `onboard`. No profile migration is inferred from an identical set of names.
+ 
+@@ -48,2 +50,2 @@
+ 
+-To adopt the engineering core in an existing router-only installation, preview `upgrade --skills core`, then repeat with `--apply`. This selects the exact managed set; retain any desired extra managed skills explicitly (e.g. `--skills core prune`). To select only the router use `--skills lean`. Without a selection, upgrade preserves the installed skill set. Use Vercel's own lifecycle for externally managed skills.
++To opt into the engineering core in an existing router-only installation, preview `upgrade --skills core`, then repeat with `--apply`. This selects a profile; retain any desired extra managed skills explicitly (e.g. `--skills core prune`). To select only the router use `--skills lean`. For legacy receipts without a selection, upgrade preserves the installed skill set; for recorded profiles it previews the current profile contents. Use Vercel's own lifecycle for externally managed skills.
+diff --git a/MAINTENANCE.md b/MAINTENANCE.md
+--- a/MAINTENANCE.md
++++ b/MAINTENANCE.md
+@@ -16,3 +16,3 @@
+ 
+-For the requested mutation, run the matching manager command without `--apply` first. Upgrade without `--skills` or agent flags unless the user explicitly requests a selection change. Use `diff` only when necessary to review changes. Present the exact paths, operation, candidate revision, conflicts, and rollback availability. Ask for explicit approval of that preview before applying. A diagnostic request never authorizes writes.
++For the requested mutation, run the matching manager command without `--apply` first. Upgrade without `--skills` or agent flags unless the user explicitly requests a selection change. A recorded profile may add or remove skills in the preview. A legacy receipt with `selection: null` stays exact; present `suggested_core_selection` and missing core skills as an optional migration, not an inferred choice. If the user requests the default core or a new capability, preserve desired extras and preview the complete selection. Use `diff` only when necessary. Present exact paths, added/removed skills, operation, candidate revision, conflicts and rollback availability. Ask for explicit approval of that preview before applying. A diagnostic request never authorizes writes.
+ 
+@@ -20,3 +20,3 @@
+ 
+-Recheck the reviewed checkout and project state; if either changed, preview again. Run the approved command with `--apply` only after approval and with one writer. Never bypass a refusal. Run doctor with `--summary` again, report actual results and whether a client reload is needed. If interrupted, preserve the journal and offer recovery separately. Do not commit, change global permissions, add skills, or alter application code. If doctor reports unprotected memory, offer the existing `protect-memory` preview and request approval separately; never automatically untrack files.
++Recheck the reviewed checkout and project state; if either changed, preview again. Run the approved command with `--apply` only after approval and with one writer. Never bypass a refusal. Run doctor with `--summary` again, verify the requested skills are present, report actual results and whether a client reload is needed. If interrupted, preserve the journal and offer recovery separately. Do not commit, change global permissions, change the approved skill selection or alter application code. If doctor reports unprotected memory, offer the existing `protect-memory` preview and request approval separately; never automatically untrack files.
+ 
+diff --git a/CHANGELOG.md b/CHANGELOG.md
+--- a/CHANGELOG.md
++++ b/CHANGELOG.md
+@@ -4,3 +4,4 @@
+ 
+-- AI-native developer onboarding: read-only, 5–10 minute brief, task-aware discovery, optional manual skill and copy-only prompts; no new default skill or dependency.
++- AI-native developer onboarding: read-only, 5–10 minute brief, task-aware discovery, manual skill in the 12-skill default core and copy-only prompts; no new automatic entry or dependency.
++- Track requested managed profiles separately from resolved skills; preview profile evolution, preserve custom and legacy selections, and offer explicit migration with extras retained.
+ 
+diff --git a/tests/test_profile_evolution.py b/tests/test_profile_evolution.py
+new file mode 100644
+--- /dev/null
++++ b/tests/test_profile_evolution.py
+@@ -0,0 +1,107 @@
++"""Managed profile evolution, legacy migration and ownership regressions."""
++import json
++from pathlib import Path
++import shutil
++import sys
++import tempfile
++import unittest
++from unittest.mock import patch
++
++ROOT = Path(__file__).resolve().parents[1]
++sys.path.insert(0, str(ROOT/'tools'))
++import manage
++import install
++
++
++class ProfileEvolutionTests(unittest.TestCase):
++    def test_recorded_core_follows_evolution_and_preserves_extras(self):
++        old_core = tuple(n for n in install.CORE if n != 'onboard')
++        for target, base in [('claude','.claude'), ('codex','.agents')]:
++            with self.subTest(target=target), tempfile.TemporaryDirectory() as tmp:
++                root = Path(tmp)
++                path = root/manage.manifest_path(target)
++                skill = root/base/'skills/eh-onboard/SKILL.md'
++                with patch.object(install, 'CORE', old_core):
++                    manage.operate(root,target,'install',selection=['core','prune'],apply=True)
++                old = path.read_bytes()
++                self.assertEqual(json.loads(old)['selection'], ['core','prune'])
++                self.assertFalse(skill.exists())
++                mem = root/'.leanweft/PROJECT.md'; mem.write_text('user-owned')
++                preview = manage.operate(root,target,'upgrade')
++                self.assertEqual(preview['added_skills'], ['onboard'])
++                self.assertEqual(preview['removed_skills'], [])
++                self.assertEqual(path.read_bytes(),old); self.assertFalse(skill.exists())
++                manage.operate(root,target,'upgrade',apply=True)
++                self.assertTrue(skill.is_file())
++                self.assertIn('prune',manage.operate(root,target,'status')['skills'])
++                self.assertEqual(manage.operate(root,target,'upgrade')['changes'],{})
++                manage.operate(root,target,'rollback',apply=True)
++                self.assertEqual(path.read_bytes(),old); self.assertFalse(skill.exists())
++                self.assertEqual(mem.read_text(),'user-owned')
++
++    def test_legacy_receipt_is_not_guessed_and_can_migrate(self):
++        old_core = sorted(set(install.CORE)-{'onboard'} | {'prune'})
++        for target, base in [('claude','.claude'), ('codex','.agents')]:
++            with self.subTest(target=target), tempfile.TemporaryDirectory() as tmp:
++                root=Path(tmp); path=root/manage.manifest_path(target)
++                manage.operate(root,target,'install',selection=old_core,apply=True)
++                doc=json.loads(path.read_text()); del doc['selection']; path.write_bytes(manage.serialize(doc))
++                old=path.read_bytes(); skill=root/base/'skills/eh-onboard/SKILL.md'
++                status=manage.operate(root,target,'doctor')
++                self.assertIsNone(status['selection'])
++                self.assertEqual(status['suggested_core_selection'],['core','prune'])
++                self.assertEqual(status['missing_core_skills'],['onboard'])
++                result=manage.operate(root,target,'upgrade',apply=True)
++                self.assertEqual(result['changes'],{}); self.assertEqual(path.read_bytes(),old)
++                self.assertFalse(skill.exists())
++                preview=manage.operate(root,target,'upgrade',selection=status['suggested_core_selection'])
++                self.assertEqual(preview['added_skills'],['onboard']); self.assertEqual(preview['removed_skills'],[])
++                self.assertEqual(path.read_bytes(),old)
++                manage.operate(root,target,'upgrade',selection=status['suggested_core_selection'],apply=True)
++                self.assertTrue(skill.exists()); self.assertEqual(json.loads(path.read_text())['selection'],['core','prune'])
++                manage.operate(root,target,'rollback',apply=True)
++                self.assertNotIn('selection',json.loads(path.read_text())); self.assertFalse(skill.exists())
++
++    def test_exact_and_lean_selections_do_not_gain_onboard(self):
++        for selected in (['lean'],sorted(set(install.CORE)-{'onboard'})):
++            for target in ('claude','codex'):
++                with self.subTest(target=target,selection=selected), tempfile.TemporaryDirectory() as tmp:
++                    root=Path(tmp)
++                    manage.operate(root,target,'install',selection=selected,apply=True)
++                    result=manage.operate(root,target,'upgrade',apply=True)
++                    self.assertEqual(result['changes'],{})
++                    self.assertNotIn('onboard',result['skills'])
++                    self.assertEqual(result['selection'],selected)
++                    self.assertNotIn('suggested_core_selection',result)
++
++    def test_legacy_migration_refuses_unowned_skill_conflict(self):
++        with tempfile.TemporaryDirectory() as tmp:
++            root=Path(tmp); manage.operate(root,'claude','install',selection=['lean'],apply=True)
++            path=root/manage.manifest_path('claude'); doc=json.loads(path.read_text()); del doc['selection']; path.write_bytes(manage.serialize(doc))
++            skill=root/'.claude/skills/eh-onboard/SKILL.md'; skill.parent.mkdir(); skill.write_text('custom')
++            old=path.read_bytes()
++            for apply in (False,True):
++                with self.assertRaisesRegex(ValueError,'Unowned conflict'):
++                    manage.operate(root,'claude','upgrade',selection=['core'],apply=apply)
++            self.assertEqual(path.read_bytes(),old); self.assertEqual(skill.read_text(),'custom')
++
++    def test_historical_core_adoption_uses_source_constant_without_execution(self):
++        with tempfile.TemporaryDirectory() as tmp:
++            old=Path(tmp)/'old'; old.mkdir(); root=Path(tmp)/'project'; root.mkdir()
++            shutil.copytree(ROOT/'runtime',old/'runtime')
++            (old/'VERSION').write_text('3.4.0')
++            previous_core=tuple(n for n in install.CORE if n!='onboard')
++            (old/'install.py').write_text('CORE = '+repr(previous_core)+'\nraise RuntimeError("must not execute")\n',encoding='utf-8')
++            manifest,entries=manage.bundle('claude',['core'],False,old)
++            self.assertNotIn('onboard',manifest['skills'])
++            for k,v in entries.items():
++                path=root/k; path.parent.mkdir(parents=True,exist_ok=True); path.write_bytes(v)
++            manage.operate(root,'claude','adopt',selection=['core'],previous=old,apply=True)
++            status=manage.operate(root,'claude','status')
++            self.assertIsNone(status['selection']); self.assertEqual(status['missing_core_skills'],['onboard'])
++
++    def test_invalid_profile_receipt_rejected(self):
++        doc,_=manage.bundle('claude',['lean'],False)
++        for bad in ([], ['lean','core'], ['lean','prune'], ['onboard'], ['solve','solve'], 'core'):
++            with self.subTest(selection=bad):
++                with self.assertRaises(ValueError): manage.validate_manifest(dict(doc,selection=bad),'claude')

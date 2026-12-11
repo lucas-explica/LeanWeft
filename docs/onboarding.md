@@ -18,7 +18,7 @@ Onboard me for this technical challenge in 5 minutes. Read its requirements firs
 
 No installation? Copy the [standalone prompt](../prompts/standalone/onboard.md), or use the short [quick prompt](../prompts/quick/onboard.md) with an existing session. The copy-only bootstrap also supports a short onboarding brief.
 
-The optional manual skill is available as `/eh-onboard` or `$eh-onboard` when installed. Select `--skills onboard` for a standalone native installation or `--skills core onboard` for core plus the manual entry. For an existing managed installation use the [maintenance workflow](maintenance.md), preview the desired complete selection and review changes before applying. The default core remains 11 skills; `eh-solve` remains the sole automatic entry point. No dependencies, hooks, indexers or extra agents are required.
+The default core includes the manual skill `/eh-onboard` or `$eh-onboard`. Select `--skills onboard` for a standalone native installation. Lean keeps the router-only entry. For older managed installations with no recorded profile preference, `doctor` and `upgrade` report a `suggested_core_selection` that preserves existing extras. Preview `upgrade --skills core` (include any desired extra managed skills) or explicitly add `onboard` to your existing exact selection, then approve and apply using the [maintenance workflow](maintenance.md). A recorded core profile follows future core changes through the normal upgrade preview. The core includes 12 skills; `eh-solve` remains the sole automatic entry point. No dependencies, hooks, indexers or extra agents are required.
 
 ## What the developer receives
 
