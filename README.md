@@ -6,7 +6,7 @@ A lightweight, adaptive engineering harness for coding agents. Build and maintai
 
 ## Quickstart
 
-Paste this into Claude Code or Codex:
+Paste this into Claude Code, Codex, Antigravity or another coding agent:
 
 ```text
 Use LeanWeft from https://github.com/lucas-explica/LeanWeft. I authorize read-only access to this public repository. Read BOOTSTRAP.md and follow it in the current project. Reuse an existing installation; otherwise use copy-only mode unless I request native setup. Do not install, change configuration or write memory without authorization. Ask for my goal if missing.
@@ -24,7 +24,7 @@ LeanWeft adapts the workflow to the task and its risk. A small fix should not re
 - Validate the affected behavior and contracts, not just the generated code.
 - Learn from verified results when persistence is authorized.
 
-The default native installation includes 12 engineering skills, including manual `eh-onboard`, with `eh-solve` as the sole automatic entry point. Product, architecture, implementation, testing, security and delivery instructions are loaded as needed. Choose `--skills lean` for a router-only install or `--skills all` for all capabilities. Specialists, scanners, hooks and learning tools are optional. No model, application stack or external service is imposed.
+The default Claude/Codex installation includes 12 engineering skills, including manual `eh-onboard`, with `eh-solve` as the sole automatic entry point. Product, architecture, implementation, testing, security and delivery instructions are loaded as needed. Choose `--skills lean` for a router-only install or `--skills all` for all capabilities. Specialists, scanners, hooks and learning tools are optional. Lean bundles missing core stages as on-demand references; native features are optional and must meet the same evidence gates. No model, application stack or external service is imposed.
 
 ## Developer onboarding
 
@@ -34,7 +34,7 @@ New to a codebase or starting a technical challenge? Ask: `Use LeanWeft to onboa
 
 ### Let your agent install it
 
-Paste this into Claude Code or Codex from the project directory:
+Paste this into Claude Code, Codex or Antigravity from the project directory:
 
 ```text
 Install LeanWeft in my current project from https://github.com/lucas-explica/LeanWeft. I authorize reading this public repository and adding the default project-local harness files. Read BOOTSTRAP.md and docs/maintenance.md at the same revision; detect the client and reuse a healthy installation. For a new installation, review the source and preview the managed core install from a checkout outside my project, then apply if it only adds the expected files. If Python is unavailable, use adapters/README.md; do not install Python. Preserve existing settings and user changes; ask only for conflicts or additional permissions. No extra skills, dependencies, hooks, learning memory, global changes or commits. Verify the installation, tell me if a reload is needed, and ask for my goal.
@@ -47,6 +47,7 @@ This is an explicit request to install, not just use the copy-only workflow. Nat
 |---|---|---|
 | Claude Code | `/eh-solve` | `.claude/rules/eh-runtime.md` |
 | Codex | `$eh-solve` | `AGENTS.md` |
+| Antigravity (experimental, lean profile) | `eh-solve` via skill or prompt | `AGENTS.md` |
 
 For installation from a trusted local checkout, see [maintenance](docs/maintenance.md) (optional Python 3.11+) or [manual adapters](adapters/README.md) (no Python). Existing configuration is not silently overwritten. The managed installer supports preview, update and rollback. Actual activation depends on your client version.
 

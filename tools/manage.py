@@ -14,7 +14,7 @@ import sys
 import tempfile
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from install import CORE, ROOT, atomic_new, digest, runtime_entries, safe
+from install import CORE, ROOT, atomic_new, check_shared_owner, digest, runtime_entries, safe
 
 MAX_FILE = 2 * 1024 * 1024
 SHA = re.compile(r'[0-9a-f]{64}')
@@ -28,6 +28,9 @@ def require(ok, message):
 
 
 def managed_path(name, target):
+    if target == 'antigravity':
+        return isinstance(name, str) and (name == 'AGENTS.md' or bool(re.fullmatch(
+            r'\.agents/skills/eh-solve/(?:SKILL\.md|references/[a-zA-Z0-9_.-]+\.(?:md|json))', name)))
     prefix = r'\.claude' if target == 'claude' else r'\.agents'
     skill = prefix + r'/skills/eh-(?!local-|setup(?:/|$))[a-z0-9-]+/(?:SKILL\.md|agents/openai\.yaml|references/[a-zA-Z0-9_.-]+\.(?:md|json))'
     agent = r'\.claude/agents/eh-(?!local-)[a-z0-9-]+\.md' if target == 'claude' else r'\.codex/agents/eh-(?!local-)[a-z0-9-]+\.toml'
@@ -189,7 +192,7 @@ def selection_info(m, previous=None):
     if m is None:
         return {}
     info = {'selection':m.get('selection'), 'skills':m['skills']}
-    if 'selection' not in m:
+    if 'selection' not in m and m['target'] != 'antigravity':
         # Older receipts record only the resolved set; never guess the user's intent.
         info['suggested_core_selection'] = ['core', *sorted(set(m['skills'])-set(CORE))]
         info['missing_core_skills'] = sorted(set(CORE)-set(m['skills']))
@@ -211,10 +214,14 @@ def bundle(target,selection,agents,source=ROOT):
 def operate(root,target,operation,selection=None,agents=None,previous=None,apply=False,protect_local_flag=False):
     require(root.is_dir() and not root.is_symlink(),'Existing non-symlink project required')
     root=root.resolve(); mp=manifest_path(target)
-    if operation=='recover': return recover(root,target,apply)
+    if operation=='recover':
+        check_shared_owner(root,target)
+        return recover(root,target,apply)
     if operation=='protect-memory': return protect_memory(root,apply)
     require(read(root,journal_path(target)) is None,'Pending transaction; use recover after confirming no active writer')
     if operation=='monitor': return monitor(root,target,apply,protect_local_flag)
+    if operation not in ('status','doctor'):
+        check_shared_owner(root,target)
     m=load_manifest(root,target)
     if operation in ('status','doctor'):
         states={k:('ok' if fingerprint(v)==m['files'][k] else 'missing' if v is None else 'modified') for k,v in current_state(root,m).items()} if m else {}
@@ -222,7 +229,7 @@ def operate(root,target,operation,selection=None,agents=None,previous=None,apply
         result.update(selection_info(m))
         if m and 'source' in m: result['source']=m['source']
         if operation=='doctor':
-            result['client_on_path']=bool(shutil.which('claude' if target=='claude' else 'codex'))
+            result['client_on_path']=bool(shutil.which({'claude':'claude','codex':'codex','antigravity':'agy'}[target]))
             result['git_on_path']=bool(shutil.which('git'))
             result['memory_ignored']=None
             if result['git_on_path']:
@@ -237,7 +244,7 @@ def operate(root,target,operation,selection=None,agents=None,previous=None,apply
         require(m is None,'Already managed; use upgrade')
         source=previous if operation=='adopt' else ROOT
         require(source is not None and source.is_dir(),'Trusted previous toolkit required for adoption')
-        new,entries=bundle(target,selection or (['core'] if operation=='install' else ['lean']),bool(agents),source)
+        new,entries=bundle(target,selection or (['core'] if operation=='install' and target!='antigravity' else ['lean']),bool(agents),source)
         before={k:read(root,k) for k in entries}
         if operation=='adopt':
             # Adoption proves ownership, not a preference for future profile expansion.
@@ -383,7 +390,7 @@ def summarize(result):
 
 def main():
     p=argparse.ArgumentParser(description=__doc__); p.add_argument('operation',choices=('install','adopt','status','doctor','upgrade','rollback','uninstall','recover','diff','protect-memory','monitor'))
-    p.add_argument('--project',type=Path,required=True); p.add_argument('--target',choices=('claude','codex'),required=True)
+    p.add_argument('--project',type=Path,required=True); p.add_argument('--target',choices=('claude','codex','antigravity'),required=True)
     p.add_argument('--skills',nargs='+'); p.add_argument('--agents',action=argparse.BooleanOptionalAction,default=None)
     p.add_argument('--summary',action='store_true'); p.add_argument('--protect-local',action='store_true'); p.add_argument('--previous',type=Path); p.add_argument('--apply',action='store_true'); a=p.parse_args()
     try:

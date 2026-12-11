@@ -65,6 +65,16 @@ def layout(target):
     return base / 'skills', base / 'eh/setup-receipt.json'
 
 
+def check_shared_owner(root, target):
+    # Codex and Antigravity share .agents/skills and AGENTS.md.
+    if target not in ('codex', 'antigravity'):
+        return
+    other = 'antigravity' if target == 'codex' else 'codex'
+    for rel in (Path(f'.leanweft/managed-{other}.json'), Path(f'.leanweft/transaction-{other}.json')):
+        if not safe(root, rel) or (root / rel).exists():
+            raise ValueError('Shared runtime owned or pending for '+other+'; reuse it or reconcile ownership first')
+
+
 def skill_files(target, skills, text):
     rel = skills / 'SKILL.md'
     if target == 'claude':
@@ -74,7 +84,7 @@ def skill_files(target, skills, text):
     fields = [line for line in header.splitlines() if line.startswith(('name:', 'description:'))]
     content = '---\n'+'\n'.join(fields)+'\n---'+body.replace('$ARGUMENTS', '[task supplied by user]')
     entries = {rel: content.encode('utf-8')}
-    if 'disable-model-invocation: true' in header:
+    if target == 'codex' and 'disable-model-invocation: true' in header:
         entries[skills / 'agents/openai.yaml'] = EXPLICIT
     return entries
 
@@ -148,8 +158,13 @@ def core_for_source(source):
 
 
 def runtime_entries(target, requested, agents=False, source=ROOT):
+    if target not in ('claude', 'codex', 'antigravity'):
+        raise ValueError('Unknown target')
     skills, receipt = layout(target)
     runtime = source/'runtime'
+    native_ref = runtime/'skills/eh-solve/references/native-capabilities.md'
+    if target == 'antigravity' and (requested not in (['lean'], ['solve']) or agents or not native_ref.is_file()):
+        raise ValueError('Antigravity requires a supported source and router-only lean/solve profile; stages are bundled on demand, no native specialists')
     known = {d.name[3:]: d/'SKILL.md' for d in (runtime/'skills').iterdir() if d.is_dir() and re.fullmatch(r'eh-[a-z0-9-]+',d.name)}
     legacy = not (runtime/'skills/eh-solve/references/capabilities.md').is_file()
     # Core may be combined with explicit extras; lean remains a standalone profile.
@@ -168,6 +183,7 @@ def runtime_entries(target, requested, agents=False, source=ROOT):
         if 'solve' not in names:
             shared_names = (['greenfield.md'] if n in ('discover', 'architect', 'init') else []) + (['security.md'] if n in ('architect', 'implement', 'review', 'deliver', 'security') else [])
             if n == 'onboard': shared_names.append('onboarding.md')
+            if n in ('prune', 'review', 'security'): shared_names.append('native-capabilities.md')
             for name in shared_names:
                 shared = runtime/'skills/eh-solve/references'/name
                 if shared.is_file():
@@ -178,6 +194,21 @@ def runtime_entries(target, requested, agents=False, source=ROOT):
                 if ref.is_symlink() or not ref.is_file():
                     raise ValueError('Unsafe bundled reference: '+str(ref))
                 entries[skills/('eh-'+n)/'references'/ref.name] = ref.read_bytes()
+    # Only new sources use this layout; exact historical adoption stays unchanged.
+    # Missing core stages are data references, not discoverable skills or agents.
+    router = 'solve' if 'solve' in names else 'orchestrate' if 'orchestrate' in names else None
+    if router and native_ref.is_file():
+        base = skills/('eh-'+router)/'references'
+        for n in sorted((set(core_for_source(source)) | {'prune'}) - set(names) - {'solve'}):
+            stage = known[n]
+            if stage.is_symlink() or not stage.is_file():
+                raise ValueError('Unsafe bundled stage: '+str(stage))
+            entries[base/('stage-'+n+'.md')] = stage.read_bytes()
+        if 'prune' not in names:
+            entropy = known['prune'].parent/'references/entropy.md'
+            if entropy.is_symlink() or not entropy.is_file():
+                raise ValueError('Unsafe bundled reference: '+str(entropy))
+            entries[base/'entropy.md'] = entropy.read_bytes()
     rules = (runtime/'rules/eh-runtime.md').read_bytes()
     if target=='claude':
         entries[Path('.claude/rules/eh-runtime.md')] = rules
@@ -196,21 +227,23 @@ def main():
     g = parser.add_mutually_exclusive_group(required=True)
     g.add_argument('--project', type=Path)
     g.add_argument('--global', dest='global_scope', action='store_true')
-    parser.add_argument('--target', choices=('claude','codex'), default='claude')
-    parser.add_argument('--skills', nargs='+', default=['core'], help='core (default; optional extras), lean, all, or explicit skill names')
+    parser.add_argument('--target', choices=('claude','codex','antigravity'), default='claude')
+    parser.add_argument('--skills', nargs='+', help='core (default for Claude/Codex), lean (default for Antigravity), all, or explicit skill names')
     parser.add_argument('--agents', action='store_true')
     parser.add_argument('--setup', action='store_true')
     parser.add_argument('--finalize', action='store_true')
     parser.add_argument('--dry-run', action='store_true')
     a = parser.parse_args()
-    if a.global_scope and (a.setup or a.finalize or a.target=='codex'):
-        parser.error('Global mode supports Claude runtime only; use project mode for setup/Codex')
+    if a.global_scope and (a.setup or a.finalize or a.target!='claude'):
+        parser.error('Global mode supports Claude runtime only; use project mode for other targets/setup')
+    if a.target == 'antigravity' and (a.setup or a.finalize): parser.error('Antigravity setup/finalize is not supported; use copy-only setup')
     if a.setup and a.finalize: parser.error('Choose setup or finalize')
     if a.project and (not a.project.is_dir() or a.project.is_symlink()): parser.error('Project must be an existing non-symlink directory')
     root = Path.home() if a.global_scope else a.project.resolve()
+    check_shared_owner(root, a.target)
     if a.finalize: finalize(root,a.target,a.dry_run); return
     skills, receipt = layout(a.target)
-    entries = runtime_entries(a.target, a.skills, a.agents)
+    entries = runtime_entries(a.target, a.skills or (['lean'] if a.target == 'antigravity' else ['core']), a.agents)
     if a.setup:
         pending = setup_entries(a.target, root)
         if not all(safe(root,r) for r in set(pending)|{PROFILE}): raise ValueError('Unsafe setup path')

@@ -26,7 +26,7 @@ Avoid duplicate sources of truth and unjustified new layers, files or dependenci
 
 For existing structured tool reports, [summarize locally](validation.md) rather than loading raw logs. No routine analyzer pass.
 
-The router's compact capability index is on disk, not added to permanent context. Optional references, tool catalogs, managed receipts and benchmark scripts are not read during ordinary tasks. Prefer native symbol navigation over new infrastructure; retain a new tool only if quality or observed cost justifies it.
+The router's compact capability index is on disk, not added to permanent context. Missing core stages are bundled as non-discoverable references, read only when applicable. Native review/simplification is selected only for a material gap under the [native capability gates](../runtime/skills/eh-solve/references/native-capabilities.md); no automatic inventory, duplicate pass or extra model call. Optional references, tool catalogs, managed receipts and benchmark scripts are not read during ordinary tasks. Prefer native symbol navigation over new infrastructure; retain a new tool only if quality or observed cost justifies it.
 
 ## Complexity budget and growth evidence
 

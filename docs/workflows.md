@@ -15,7 +15,7 @@
 
 For a new product, do not choose a stack before material scope is clear and approved (or delegated). Ask only questions whose answers can change the next meaningful decision. Challenge conflicts and cumulative cost before approval; defer reversible details. A fixed stack is a constraint, not a product decision. Tests-only means tests only. Choose depth by risk, not by a mandatory sequence. For material changes consult the router's capability index and [task evidence](validation.md). Preserve existing contracts and do not weaken tests. Use [reuse guidance](reuse.md) before adding material dependencies or architecture. Stop after three unsuccessful corrections per issue, or earlier if there is no progress; retry only with new evidence.
 
-The main agent owns writes and checks. One optional read-only specialist may help with consequential ambiguity, wide exploration, tricky invariants or independent review. Do not delegate by default. Native client permissions are authoritative.
+The main agent owns writes and checks. One optional read-only specialist may help with consequential ambiguity, wide exploration, tricky invariants or independent review. Do not delegate by default. A justified native workflow may use multiple read-only reviewers only under the [native capability gates](../runtime/skills/eh-solve/references/native-capabilities.md). Keep the same stage gates and supplement missing coverage rather than running another full review. Native client permissions are authoritative.
 
 ## Context and project knowledge
 
